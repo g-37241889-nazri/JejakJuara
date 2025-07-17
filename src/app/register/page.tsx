@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { sportsHouses } from '@/lib/data';
+import { sportsHouses, schoolYears } from '@/lib/data';
 import { useToast } from "@/hooks/use-toast";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { User, UploadCloud, Download } from 'lucide-react';
@@ -108,7 +108,6 @@ export default function RegisterPage() {
     document.body.removeChild(link);
   }
 
-  const schoolYears = ["Tahun 1", "Tahun 2", "Tahun 3", "Tahun 4", "Tahun 5", "Tahun 6"];
 
   return (
     <Card className="max-w-3xl mx-auto">

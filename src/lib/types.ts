@@ -1,9 +1,11 @@
 export type SportsHouse = 'Merah' | 'Biru' | 'Kuning' | 'Hijau';
 
+export type SchoolYear = 'Tahun 1' | 'Tahun 2' | 'Tahun 3' | 'Tahun 4' | 'Tahun 5' | 'Tahun 6';
+
 export type Athlete = {
   id: string;
   name: string;
-  age: number;
+  year: SchoolYear;
   house: SportsHouse;
 };
 

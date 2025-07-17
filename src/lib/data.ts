@@ -1,16 +1,18 @@
-import type { Athlete, Event, Result, SportsHouse, MedalTally, PastChampionship } from './types';
+import type { Athlete, Event, Result, SportsHouse, MedalTally, PastChampionship, SchoolYear } from './types';
 
 export const sportsHouses: SportsHouse[] = ['Merah', 'Biru', 'Kuning', 'Hijau'];
+export const schoolYears: SchoolYear[] = ["Tahun 1", "Tahun 2", "Tahun 3", "Tahun 4", "Tahun 5", "Tahun 6"];
+
 
 export const athletes: Athlete[] = [
-  { id: 'ath01', name: 'Ahmad Faizal', age: 17, house: 'Merah' },
-  { id: 'ath02', name: 'Siti Nurhaliza', age: 16, house: 'Biru' },
-  { id: 'ath03', name: 'Lim Wei Jie', age: 18, house: 'Kuning' },
-  { id: 'ath04', name: 'Priya Sharma', age: 15, house: 'Hijau' },
-  { id: 'ath05', name: 'Badrul Hisham', age: 17, house: 'Merah' },
-  { id: 'ath06', name: 'Chen Li', age: 14, house: 'Kuning' },
-  { id: 'ath07', name: 'Amelia Tan', age: 16, house: 'Biru' },
-  { id: 'ath08', name: 'Ravi Kumar', age: 18, house: 'Hijau' },
+  { id: 'ath01', name: 'Ahmad Faizal', year: 'Tahun 5', house: 'Merah' },
+  { id: 'ath02', name: 'Siti Nurhaliza', year: 'Tahun 6', house: 'Biru' },
+  { id: 'ath03', name: 'Lim Wei Jie', year: 'Tahun 5', house: 'Kuning' },
+  { id: 'ath04', name: 'Priya Sharma', year: 'Tahun 4', house: 'Hijau' },
+  { id: 'ath05', name: 'Badrul Hisham', year: 'Tahun 5', house: 'Merah' },
+  { id: 'ath06', name: 'Chen Li', year: 'Tahun 4', house: 'Kuning' },
+  { id: 'ath07', name: 'Amelia Tan', year: 'Tahun 6', house: 'Biru' },
+  { id: 'ath08', name: 'Ravi Kumar', year: 'Tahun 5', house: 'Hijau' },
 ];
 
 export const events: Event[] = [
@@ -29,21 +31,24 @@ export const events: Event[] = [
 ];
 
 export const results: Result[] = [
-  { eventId: 'ev05', athleteId: 'ath01', time: 11.5, position: 1 },
+  { eventId: 'ev05', athleteId: 'ath01', time: 11.1, position: 1 }, // New record
   { eventId: 'ev05', athleteId: 'ath03', time: 11.8, position: 2 },
   { eventId: 'ev05', athleteId: 'ath05', time: 12.1, position: 3 },
   { eventId: 'ev05', athleteId: 'ath08', time: 12.2, position: 4 },
   { eventId: 'ev06', athleteId: 'ath02', time: 12.8, position: 1 },
-  { id: 'ev06', athleteId: 'ath07', time: 13.0, position: 2 },
+  { eventId: 'ev06', athleteId: 'ath07', time: 13.0, position: 2 },
   { eventId: 'ev07', athleteId: 'ath01', time: 23.2, position: 1 },
   { eventId: 'ev07', athleteId: 'ath03', time: 23.9, position: 2 },
+  // Add more results for testing ties
+  { eventId: 'ev02', athleteId: 'ath04', time: 8.5, position: 1 },
+  { eventId: 'ev03', athleteId: 'ath06', time: 10.5, position: 1 },
 ];
 
 export const medalTally: MedalTally[] = [
   { house: 'Merah', gold: 2, silver: 0, bronze: 1 },
   { house: 'Biru', gold: 1, silver: 1, bronze: 0 },
-  { house: 'Kuning', gold: 0, silver: 2, bronze: 0 },
-  { house: 'Hijau', gold: 0, silver: 0, bronze: 0 },
+  { house: 'Kuning', gold: 1, silver: 2, bronze: 0 },
+  { house: 'Hijau', gold: 1, silver: 0, bronze: 0 },
 ];
 
 export const pastRecords: PastChampionship[] = [

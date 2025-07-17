@@ -14,7 +14,7 @@ import { useToast } from "@/hooks/use-toast"
 
 const registerSchema = z.object({
   name: z.string().min(3, { message: 'Nama mesti sekurang-kurangnya 3 aksara.' }),
-  age: z.coerce.number().min(13, { message: 'Umur mesti 13 tahun ke atas.' }).max(18, { message: 'Umur mesti tidak melebihi 18 tahun.' }),
+  year: z.string({ required_error: 'Sila pilih tahun.' }),
   house: z.enum(['Merah', 'Biru', 'Kuning', 'Hijau'], { required_error: 'Sila pilih rumah sukan.' }),
 });
 
@@ -25,7 +25,6 @@ export default function RegisterPage() {
     resolver: zodResolver(registerSchema),
     defaultValues: {
       name: '',
-      age: 13,
     },
   });
 
@@ -37,6 +36,8 @@ export default function RegisterPage() {
     })
     form.reset();
   }
+
+  const schoolYears = ["Tahun 1", "Tahun 2", "Tahun 3", "Tahun 4", "Tahun 5", "Tahun 6"];
 
   return (
     <Card className="max-w-2xl mx-auto">
@@ -62,13 +63,22 @@ export default function RegisterPage() {
             />
             <FormField
               control={form.control}
-              name="age"
+              name="year"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Umur</FormLabel>
-                  <FormControl>
-                    <Input type="number" placeholder="cth: 17" {...field} />
-                  </FormControl>
+                  <FormLabel>Tahun</FormLabel>
+                   <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Pilih tahun" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {schoolYears.map((year) => (
+                        <SelectItem key={year} value={year}>{year}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}

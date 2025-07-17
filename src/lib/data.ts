@@ -1,0 +1,53 @@
+import type { Athlete, Event, Result, SportsHouse, MedalTally, PastChampionship } from './types';
+
+export const sportsHouses: SportsHouse[] = ['Merah', 'Biru', 'Kuning', 'Hijau'];
+
+export const athletes: Athlete[] = [
+  { id: 'ath01', name: 'Ahmad Faizal', age: 17, house: 'Merah' },
+  { id: 'ath02', name: 'Siti Nurhaliza', age: 16, house: 'Biru' },
+  { id: 'ath03', name: 'Lim Wei Jie', age: 18, house: 'Kuning' },
+  { id: 'ath04', name: 'Priya Sharma', age: 15, house: 'Hijau' },
+  { id: 'ath05', name: 'Badrul Hisham', age: 17, house: 'Merah' },
+  { id: 'ath06', name: 'Chen Li', age: 14, house: 'Kuning' },
+  { id: 'ath07', name: 'Amelia Tan', age: 16, house: 'Biru' },
+  { id: 'ath08', name: 'Ravi Kumar', age: 18, house: 'Hijau' },
+];
+
+export const events: Event[] = [
+  { id: 'ev01', name: '50m Lari Pecut', category: 'Lelaki B15', time: '08:30' },
+  { id: 'ev02', name: '50m Lari Pecut', category: 'Perempuan B15', time: '08:45' },
+  { id: 'ev03', name: '80m Lari Pecut', category: 'Lelaki B15', time: '09:00' },
+  { id: 'ev04', name: '80m Lari Pecut', category: 'Perempuan B15', time: '09:15' },
+  { id: 'ev05', name: '100m Lari Pecut', category: 'Lelaki B18', time: '09:30' },
+  { id: 'ev06', name: '100m Lari Pecut', category: 'Perempuan B18', time: '09:45' },
+  { id: 'ev07', name: '200m Lari Pecut', category: 'Lelaki B18', time: '10:00' },
+  { id: 'ev08', name: '200m Lari Pecut', category: 'Perempuan B18', time: '10:15' },
+  { id: 'ev09', name: '4x100m Lari Berganti-ganti', category: 'Lelaki B18', time: '10:30' },
+  { id: 'ev10', name: '4x100m Lari Berganti-ganti', category: 'Perempuan B18', time: '10:45' },
+  { id: 'ev11', name: '4x200m Lari Berganti-ganti', category: 'Lelaki B18', time: '11:00' },
+  { id: 'ev12', name: '4x200m Lari Berganti-ganti', category: 'Perempuan B18', time: '11:15' },
+];
+
+export const results: Result[] = [
+  { eventId: 'ev05', athleteId: 'ath01', time: 11.5, position: 1 },
+  { eventId: 'ev05', athleteId: 'ath03', time: 11.8, position: 2 },
+  { eventId: 'ev05', athleteId: 'ath05', time: 12.1, position: 3 },
+  { eventId: 'ev05', athleteId: 'ath08', time: 12.2, position: 4 },
+  { eventId: 'ev06', athleteId: 'ath02', time: 12.8, position: 1 },
+  { id: 'ev06', athleteId: 'ath07', time: 13.0, position: 2 },
+  { eventId: 'ev07', athleteId: 'ath01', time: 23.2, position: 1 },
+  { eventId: 'ev07', athleteId: 'ath03', time: 23.9, position: 2 },
+];
+
+export const medalTally: MedalTally[] = [
+  { house: 'Merah', gold: 2, silver: 0, bronze: 1 },
+  { house: 'Biru', gold: 1, silver: 1, bronze: 0 },
+  { house: 'Kuning', gold: 0, silver: 2, bronze: 0 },
+  { house: 'Hijau', gold: 0, silver: 0, bronze: 0 },
+];
+
+export const pastRecords: PastChampionship[] = [
+    { id: 'rec01', year: 2023, eventName: '100m Lari Pecut', category: 'Lelaki B18', recordHolder: 'Azamuddin Akil', recordTime: 11.2 },
+    { id: 'rec02', year: 2022, eventName: '100m Lari Pecut', category: 'Perempuan B18', recordHolder: 'Fatin Nabila', recordTime: 12.5 },
+    { id: 'rec03', year: 2023, eventName: '200m Lari Pecut', category: 'Lelaki B18', recordHolder: 'Khairul Hafiz', recordTime: 22.8 },
+]

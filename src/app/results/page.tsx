@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -11,6 +12,8 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from "@/hooks/use-toast";
 import { athletes, events } from '@/lib/data';
+import { LogIn, LogOut } from 'lucide-react';
+import { Label } from '@/components/ui/label';
 
 const resultSchema = z.object({
   eventId: z.string({ required_error: 'Sila pilih acara.' }),
@@ -18,12 +21,42 @@ const resultSchema = z.object({
   time: z.coerce.number().positive({ message: 'Masa mesti nombor positif.' }),
 });
 
+const adminPassword = "admin123"; // Simple hardcoded password
+
 export default function ResultsPage() {
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [password, setPassword] = useState('');
   const { toast } = useToast()
 
   const form = useForm<z.infer<typeof resultSchema>>({
     resolver: zodResolver(resultSchema),
   });
+
+  function handleAdminLogin(e: React.FormEvent) {
+    e.preventDefault();
+    if (password === adminPassword) {
+      setIsAdmin(true);
+      setPassword('');
+      toast({
+        title: "Login Berjaya",
+        description: "Anda telah log masuk sebagai admin.",
+      });
+    } else {
+      toast({
+        variant: 'destructive',
+        title: "Login Gagal",
+        description: "Kata laluan salah. Sila cuba lagi.",
+      });
+    }
+  }
+
+  function handleLogout() {
+    setIsAdmin(false);
+    toast({
+      title: "Log Keluar Berjaya",
+      description: "Anda telah log keluar.",
+    });
+  }
 
   function onSubmit(values: z.infer<typeof resultSchema>) {
     console.log(values);
@@ -36,11 +69,44 @@ export default function ResultsPage() {
     form.reset();
   }
 
+  if (!isAdmin) {
+    return (
+      <Card className="max-w-md mx-auto">
+        <CardHeader>
+          <CardTitle>Akses Admin Diperlukan</CardTitle>
+          <CardDescription>Sila masukkan kata laluan admin untuk mengakses halaman ini.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleAdminLogin} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="password">Kata Laluan</Label>
+              <Input
+                id="password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+              />
+            </div>
+            <Button type="submit" className="w-full">
+              <LogIn className="mr-2 h-4 w-4" /> Log Masuk
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
+    )
+  }
+
   return (
     <Card className="max-w-2xl mx-auto">
-      <CardHeader>
-        <CardTitle>Input Keputusan Perlumbaan</CardTitle>
-        <CardDescription>Sediakan cara untuk penjaga masa menandakan masa penamat.</CardDescription>
+      <CardHeader className="flex flex-row items-start justify-between">
+        <div>
+          <CardTitle>Input Keputusan Perlumbaan</CardTitle>
+          <CardDescription>Sediakan cara untuk penjaga masa menandakan masa penamat.</CardDescription>
+        </div>
+        <Button variant="outline" size="sm" onClick={handleLogout}>
+          <LogOut className="mr-2 h-4 w-4" /> Log Keluar
+        </Button>
       </CardHeader>
       <CardContent>
         <Form {...form}>
@@ -81,7 +147,7 @@ export default function ResultsPage() {
                     </FormControl>
                     <SelectContent>
                       {athletes.map((athlete) => (
-                        <SelectItem key={athlete.id} value={athlete.id}>{athlete.name} (${athlete.house})</SelectItem>
+                        <SelectItem key={athlete.id} value={athlete.id}>{athlete.name} ({athlete.house})</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>

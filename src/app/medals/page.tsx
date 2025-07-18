@@ -6,10 +6,10 @@ import { Award } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const houseColors: { [key: string]: string } = {
-  Merah: "bg-red-500",
-  Biru: "bg-blue-500",
-  Kuning: "bg-yellow-500",
-  Hijau: "bg-green-500",
+  Murphy: "bg-red-500",
+  Heyden: "bg-blue-500",
+  Weber: "bg-yellow-500",
+  Maccarty: "bg-green-500",
 };
 
 export default function MedalsPage() {

@@ -20,7 +20,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 const registerSchema = z.object({
   name: z.string().min(3, { message: 'Nama mesti sekurang-kurangnya 3 aksara.' }),
   year: z.string({ required_error: 'Sila pilih tahun.' }),
-  house: z.enum(['Merah', 'Biru', 'Kuning', 'Hijau'], { required_error: 'Sila pilih rumah sukan.' }),
+  house: z.enum(['Murphy', 'Heyden', 'Weber', 'Maccarty'], { required_error: 'Sila pilih rumah sukan.' }),
 });
 
 export default function RegisterPage() {
@@ -98,7 +98,7 @@ export default function RegisterPage() {
   }
 
   function downloadSampleCsv() {
-    const csvContent = "data:text/csv;charset=utf-8,nama,tahun,rumah_sukan\nAhmad Faizal,Tahun 5,Merah\nSiti Nurhaliza,Tahun 6,Biru\n";
+    const csvContent = "data:text/csv;charset=utf-8,nama,tahun,rumah_sukan\nAhmad Faizal,Tahun 5,Murphy\nSiti Nurhaliza,Tahun 6,Heyden\n";
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
     link.setAttribute("href", encodedUri);
@@ -206,12 +206,12 @@ export default function RegisterPage() {
                             <TableRow>
                                 <TableCell>Ahmad Faizal</TableCell>
                                 <TableCell>Tahun 5</TableCell>
-                                <TableCell>Merah</TableCell>
+                                <TableCell>Murphy</TableCell>
                             </TableRow>
                              <TableRow>
                                 <TableCell>Siti Nurhaliza</TableCell>
                                 <TableCell>Tahun 6</TableCell>
-                                <TableCell>Biru</TableCell>
+                                <TableCell>Heyden</TableCell>
                             </TableRow>
                         </TableBody>
                     </Table>

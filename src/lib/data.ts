@@ -1,18 +1,18 @@
 import type { Athlete, Event, Result, SportsHouse, MedalTally, PastChampionship, SchoolYear } from './types';
 
-export const sportsHouses: SportsHouse[] = ['Merah', 'Biru', 'Kuning', 'Hijau'];
+export const sportsHouses: SportsHouse[] = ['Murphy', 'Heyden', 'Weber', 'Maccarty'];
 export const schoolYears: SchoolYear[] = ["Tahun 1", "Tahun 2", "Tahun 3", "Tahun 4", "Tahun 5", "Tahun 6"];
 
 
 export const athletes: Athlete[] = [
-  { id: 'ath01', name: 'Ahmad Faizal', year: 'Tahun 5', house: 'Merah' },
-  { id: 'ath02', name: 'Siti Nurhaliza', year: 'Tahun 6', house: 'Biru' },
-  { id: 'ath03', name: 'Lim Wei Jie', year: 'Tahun 5', house: 'Kuning' },
-  { id: 'ath04', name: 'Priya Sharma', year: 'Tahun 4', house: 'Hijau' },
-  { id: 'ath05', name: 'Badrul Hisham', year: 'Tahun 5', house: 'Merah' },
-  { id: 'ath06', name: 'Chen Li', year: 'Tahun 4', house: 'Kuning' },
-  { id: 'ath07', name: 'Amelia Tan', year: 'Tahun 6', house: 'Biru' },
-  { id: 'ath08', name: 'Ravi Kumar', year: 'Tahun 5', house: 'Hijau' },
+  { id: 'ath01', name: 'Ahmad Faizal', year: 'Tahun 5', house: 'Murphy' },
+  { id: 'ath02', name: 'Siti Nurhaliza', year: 'Tahun 6', house: 'Heyden' },
+  { id: 'ath03', name: 'Lim Wei Jie', year: 'Tahun 5', house: 'Weber' },
+  { id: 'ath04', name: 'Priya Sharma', year: 'Tahun 4', house: 'Maccarty' },
+  { id: 'ath05', name: 'Badrul Hisham', year: 'Tahun 5', house: 'Murphy' },
+  { id: 'ath06', name: 'Chen Li', year: 'Tahun 4', house: 'Weber' },
+  { id: 'ath07', name: 'Amelia Tan', year: 'Tahun 6', house: 'Heyden' },
+  { id: 'ath08', name: 'Ravi Kumar', year: 'Tahun 5', house: 'Maccarty' },
 ];
 
 export const events: Event[] = [
@@ -45,10 +45,10 @@ export const results: Result[] = [
 ];
 
 export const medalTally: MedalTally[] = [
-  { house: 'Merah', gold: 2, silver: 0, bronze: 1 },
-  { house: 'Biru', gold: 1, silver: 1, bronze: 0 },
-  { house: 'Kuning', gold: 1, silver: 2, bronze: 0 },
-  { house: 'Hijau', gold: 1, silver: 0, bronze: 0 },
+  { house: 'Murphy', gold: 2, silver: 0, bronze: 1 },
+  { house: 'Heyden', gold: 1, silver: 1, bronze: 0 },
+  { house: 'Weber', gold: 1, silver: 2, bronze: 0 },
+  { house: 'Maccarty', gold: 1, silver: 0, bronze: 0 },
 ];
 
 export const pastRecords: PastChampionship[] = [

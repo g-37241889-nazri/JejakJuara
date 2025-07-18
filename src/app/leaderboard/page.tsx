@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { events, athletes, results } from "@/lib/data";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Award } from "lucide-react";
+import { Award, Clock, Ruler } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const houseColors: { [key: string]: string } = {
@@ -45,7 +45,7 @@ export default function LeaderboardPage() {
                       <TableHead>Ked.</TableHead>
                       <TableHead>Nama Peserta</TableHead>
                       <TableHead>Rumah Sukan</TableHead>
-                      <TableHead className="text-right">Masa (s)</TableHead>
+                      <TableHead className="text-right">{event.type === 'Balapan' ? 'Masa (s)' : 'Jarak (m)'}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -74,7 +74,14 @@ export default function LeaderboardPage() {
                                 {athlete.house}
                             </div>
                           </TableCell>
-                          <TableCell className="text-right font-mono">{result.time.toFixed(2)}</TableCell>
+                          <TableCell className="text-right font-mono">
+                            <div className="flex items-center justify-end gap-2">
+                              {event.type === 'Balapan' 
+                                ? <Clock className="h-4 w-4 text-muted-foreground" /> 
+                                : <Ruler className="h-4 w-4 text-muted-foreground" />}
+                              {event.type === 'Balapan' ? result.time?.toFixed(2) : result.distance?.toFixed(2)}
+                            </div>
+                          </TableCell>
                         </TableRow>
                       );
                     })}

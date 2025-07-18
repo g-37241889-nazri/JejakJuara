@@ -86,3 +86,25 @@ body {
     @apply bg-background text-foreground;
   }
 }
+
+@media print {
+  body {
+    background-color: white !important;
+  }
+  .printable-area {
+    display: block;
+  }
+  .no-print {
+    display: none;
+  }
+  main {
+    padding: 0;
+  }
+  div, header, footer, aside, nav {
+    border: none !important;
+    box-shadow: none !important;
+  }
+  .printable-content {
+    margin: 2rem;
+  }
+}

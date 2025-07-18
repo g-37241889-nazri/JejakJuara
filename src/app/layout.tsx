@@ -26,13 +26,13 @@ export default function RootLayout({
       </head>
       <body className={cn('font-body antialiased')}>
         <SidebarProvider>
-          <Sidebar>
+          <Sidebar className="no-print">
             <AppSidebar />
           </Sidebar>
           <SidebarInset>
-            <AppHeader />
+            <AppHeader className="no-print" />
             <main className="flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
-            <AppFooter />
+            <AppFooter className="no-print" />
           </SidebarInset>
         </SidebarProvider>
         <Toaster />

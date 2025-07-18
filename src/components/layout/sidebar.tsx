@@ -3,7 +3,7 @@
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { SidebarContent, SidebarHeader, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from '@/components/ui/sidebar';
-import { Dumbbell, Calendar, Trophy, BarChart3, Medal, UserPlus, BrainCircuit, History, ListChecks, Users, Award, ClipboardList, Target } from 'lucide-react';
+import { Dumbbell, Calendar, Trophy, BarChart3, Medal, UserPlus, BrainCircuit, History, ListChecks, Users, Award, ClipboardList, Target, Printer } from 'lucide-react';
 
 const links = [
   { href: '/schedule', label: 'Jadual Acara', icon: Calendar },
@@ -17,7 +17,8 @@ const links = [
   { href: '/athletes-by-house', label: 'Senarai Atlet', icon: Users },
   { href: '/manage-events', label: 'Urus Acara', icon: ClipboardList },
   { href: '/predict', label: 'Ramalan Prestasi', icon: BrainCircuit },
-  { href: ' /history', label: 'Rekod Lepas', icon: History },
+  { href: '/history', label: 'Rekod Lepas', icon: History },
+  { href: '/winners-list', label: 'Senarai Pemenang', icon: Printer },
 ];
 
 export default function AppSidebar() {

@@ -24,9 +24,9 @@ import { User, Footprints, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const houseColors: { [key: string]: string } = {
-  Murphy: "bg-red-500",
-  Heyden: "bg-blue-500",
-  Weber: "bg-yellow-500",
+  Murphy: "bg-yellow-500",
+  Heyden: "bg-red-500",
+  Weber: "bg-blue-500",
   Maccarty: "bg-green-500",
 };
 

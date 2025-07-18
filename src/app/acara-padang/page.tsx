@@ -15,12 +15,21 @@ import { useToast } from "@/hooks/use-toast";
 import { athletes, events } from '@/lib/data';
 import { LogIn, LogOut } from 'lucide-react';
 import { Label } from '@/components/ui/label';
-import type { Event } from '@/lib/types';
 
 const fieldResultSchema = z.object({
   eventId: z.string({ required_error: 'Sila pilih acara.' }),
   athleteId: z.string({ required_error: 'Sila pilih peserta.' }),
-  distance: z.coerce.number().positive({ message: 'Jarak/Tinggi mesti nombor positif.' }),
+  attempt1: z.coerce.number().optional(),
+  attempt2: z.coerce.number().optional(),
+  attempt3: z.coerce.number().optional(),
+  attempt4: z.coerce.number().optional(),
+  attempt5: z.coerce.number().optional(),
+  attempt6: z.coerce.number().optional(),
+}).refine(data => {
+    return Object.values(data).some(val => typeof val === 'number' && val > 0);
+}, {
+    message: "Sila masukkan sekurang-kurangnya satu percubaan yang sah.",
+    path: ["attempt1"], // Can be any of the attempt fields
 });
 
 const adminPassword = "admin123";
@@ -61,14 +70,44 @@ export default function FieldEventsPage() {
   }
 
   function onSubmit(values: z.infer<typeof fieldResultSchema>) {
-    console.log(values);
+    const attempts = [
+        values.attempt1, 
+        values.attempt2, 
+        values.attempt3, 
+        values.attempt4, 
+        values.attempt5, 
+        values.attempt6
+    ].filter(v => typeof v === 'number') as number[];
+
+    if (attempts.length === 0) {
+        toast({
+            variant: 'destructive',
+            title: "Tiada Data",
+            description: "Sila masukkan sekurang-kurangnya satu keputusan percubaan.",
+        });
+        return;
+    }
+
+    const bestResult = Math.max(...attempts);
+    
+    console.log({ ...values, bestResult });
+
     const eventName = events.find(e => e.id === values.eventId)?.name;
     const athleteName = athletes.find(a => a.id === values.athleteId)?.name;
     toast({
       title: "Keputusan Disimpan",
-      description: `Jarak/Tinggi ${values.distance}m untuk ${athleteName} dalam ${eventName} telah direkodkan.`,
+      description: `Percubaan terbaik ${bestResult.toFixed(2)}m untuk ${athleteName} dalam ${eventName} telah direkodkan.`,
     });
-    form.reset();
+    form.reset({
+        eventId: values.eventId, // Keep event selected
+        athleteId: '', // Reset athlete
+        attempt1: undefined,
+        attempt2: undefined,
+        attempt3: undefined,
+        attempt4: undefined,
+        attempt5: undefined,
+        attempt6: undefined,
+    });
   }
   
   const fieldEvents = events.filter(e => e.type === 'Padang');
@@ -143,7 +182,7 @@ export default function FieldEventsPage() {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Peserta</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder="Pilih peserta" />
@@ -159,19 +198,30 @@ export default function FieldEventsPage() {
                 </FormItem>
               )}
             />
-            <FormField
-              control={form.control}
-              name="distance"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Jarak / Ketinggian (meter)</FormLabel>
-                  <FormControl>
-                    <Input type="number" step="0.01" placeholder="cth: 5.25" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            
+            <div>
+              <FormLabel>Jarak / Ketinggian (meter) untuk Setiap Percubaan</FormLabel>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 mt-2">
+                {(['attempt1', 'attempt2', 'attempt3', 'attempt4', 'attempt5', 'attempt6'] as const).map((attempt, index) => (
+                    <FormField
+                    key={attempt}
+                    control={form.control}
+                    name={attempt}
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel className="text-sm font-normal">Percubaan {index + 1}</FormLabel>
+                        <FormControl>
+                            <Input type="number" step="0.01" placeholder="cth: 5.25" {...field} value={field.value ?? ''} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                ))}
+              </div>
+              <FormMessage>{form.formState.errors.root?.message}</FormMessage>
+            </div>
+
             <Button type="submit" className="w-full">Simpan Keputusan</Button>
           </form>
         </Form>

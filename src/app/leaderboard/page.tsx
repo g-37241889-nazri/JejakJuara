@@ -27,7 +27,7 @@ export default function LeaderboardPage() {
         <Tabs defaultValue={eventsWithResults[0]?.id} className="w-full">
           <TabsList className="grid w-full grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
             {eventsWithResults.map((event) => (
-              <TabsTrigger key={event.id} value={event.id}>{event.name} ({event.category.split(' ')[0][0]}{event.category.split(' ')[1][0]}{parseInt(event.category.split(' ')[1].slice(1,3))})</TabsTrigger>
+              <TabsTrigger key={event.id} value={event.id}>{event.name} ({event.category})</TabsTrigger>
             ))}
           </TabsList>
           {eventsWithResults.map((event) => {

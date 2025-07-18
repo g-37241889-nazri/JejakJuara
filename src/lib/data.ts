@@ -16,18 +16,18 @@ export const athletes: Athlete[] = [
 ];
 
 export const events: Event[] = [
-  { id: 'ev01', name: '50m Lari Pecut', category: 'Lelaki B15', time: '08:30' },
-  { id: 'ev02', name: '50m Lari Pecut', category: 'Perempuan B15', time: '08:45' },
-  { id: 'ev03', name: '80m Lari Pecut', category: 'Lelaki B15', time: '09:00' },
-  { id: 'ev04', name: '80m Lari Pecut', category: 'Perempuan B15', time: '09:15' },
-  { id: 'ev05', name: '100m Lari Pecut', category: 'Lelaki B18', time: '09:30' },
-  { id: 'ev06', name: '100m Lari Pecut', category: 'Perempuan B18', time: '09:45' },
-  { id: 'ev07', name: '200m Lari Pecut', category: 'Lelaki B18', time: '10:00' },
-  { id: 'ev08', name: '200m Lari Pecut', category: 'Perempuan B18', time: '10:15' },
-  { id: 'ev09', name: '4x100m Lari Berganti-ganti', category: 'Lelaki B18', time: '10:30' },
-  { id: 'ev10', name: '4x100m Lari Berganti-ganti', category: 'Perempuan B18', time: '10:45' },
-  { id: 'ev11', name: '4x200m Lari Berganti-ganti', category: 'Lelaki B18', time: '11:00' },
-  { id: 'ev12', name: '4x200m Lari Berganti-ganti', category: 'Perempuan B18', time: '11:15' },
+  { id: 'ev01', name: '50m Lari Pecut', category: 'Lelaki B12', time: '08:30' },
+  { id: 'ev02', name: '50m Lari Pecut', category: 'Perempuan B12', time: '08:45' },
+  { id: 'ev03', name: '80m Lari Pecut', category: 'Lelaki B12', time: '09:00' },
+  { id: 'ev04', name: '80m Lari Pecut', category: 'Perempuan B12', time: '09:15' },
+  { id: 'ev05', name: '100m Lari Pecut', category: 'Lelaki B12', time: '09:30' },
+  { id: 'ev06', name: '100m Lari Pecut', category: 'Perempuan B12', time: '09:45' },
+  { id: 'ev07', name: '200m Lari Pecut', category: 'Lelaki B12', time: '10:00' },
+  { id: 'ev08', name: '200m Lari Pecut', category: 'Perempuan B12', time: '10:15' },
+  { id: 'ev09', name: '4x100m Lari Berganti-ganti', category: 'Lelaki B12', time: '10:30' },
+  { id: 'ev10', name: '4x100m Lari Berganti-ganti', category: 'Perempuan B12', time: '10:45' },
+  { id: 'ev11', name: '4x200m Lari Berganti-ganti', category: 'Lelaki B12', time: '11:00' },
+  { id: 'ev12', name: '4x200m Lari Berganti-ganti', category: 'Perempuan B12', time: '11:15' },
 ];
 
 export const results: Result[] = [
@@ -52,7 +52,7 @@ export const medalTally: MedalTally[] = [
 ];
 
 export const pastRecords: PastChampionship[] = [
-    { id: 'rec01', year: 2023, eventName: '100m Lari Pecut', category: 'Lelaki B18', recordHolder: 'Azamuddin Akil', recordTime: 11.2 },
-    { id: 'rec02', year: 2022, eventName: '100m Lari Pecut', category: 'Perempuan B18', recordHolder: 'Fatin Nabila', recordTime: 12.5 },
-    { id: 'rec03', year: 2023, eventName: '200m Lari Pecut', category: 'Lelaki B18', recordHolder: 'Khairul Hafiz', recordTime: 22.8 },
+    { id: 'rec01', year: 2023, eventName: '100m Lari Pecut', category: 'Lelaki B12', recordHolder: 'Azamuddin Akil', recordTime: 11.2 },
+    { id: 'rec02', year: 2022, eventName: '100m Lari Pecut', category: 'Perempuan B12', recordHolder: 'Fatin Nabila', recordTime: 12.5 },
+    { id: 'rec03', year: 2023, eventName: '200m Lari Pecut', category: 'Lelaki B12', recordHolder: 'Khairul Hafiz', recordTime: 22.8 },
 ]

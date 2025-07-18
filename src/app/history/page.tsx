@@ -17,7 +17,7 @@ export default function HistoryPage() {
               <TableHead>Tahun</TableHead>
               <TableHead>Acara & Kategori</TableHead>
               <TableHead>Pemegang Rekod</TableHead>
-              <TableHead className="text-right">Masa Rekod (s)</TableHead>
+              <TableHead className="text-right">Rekod</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -37,7 +37,8 @@ export default function HistoryPage() {
                 </TableCell>
                 <TableCell className="text-right font-mono flex items-center justify-end gap-2">
                     <Trophy className="h-4 w-4 text-yellow-500" />
-                    {record.recordTime.toFixed(2)}
+                    {record.recordTime ? `${record.recordTime.toFixed(2)}s` : ''}
+                    {record.recordDistance ? `${record.recordDistance.toFixed(2)}m` : ''}
                 </TableCell>
               </TableRow>
             ))}

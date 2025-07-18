@@ -1,10 +1,26 @@
+
 'use client';
 
+import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { athletes, events, results, sportsHouses } from "@/lib/data";
-import { User, Shield, Footprints } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import { useToast } from "@/hooks/use-toast";
+import { athletes as initialAthletes, events, results, sportsHouses } from "@/lib/data";
+import type { Athlete } from "@/lib/types";
+import { User, Footprints, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const houseColors: { [key: string]: string } = {
@@ -15,6 +31,18 @@ const houseColors: { [key: string]: string } = {
 };
 
 export default function AthletesByHousePage() {
+  const [athletes, setAthletes] = useState<Athlete[]>(initialAthletes);
+  const { toast } = useToast();
+
+  const handleDelete = (athleteId: string) => {
+    const athleteName = athletes.find(a => a.id === athleteId)?.name || 'Atlet';
+    setAthletes(prev => prev.filter(athlete => athlete.id !== athleteId));
+    toast({
+      title: "Berjaya Dipadam",
+      description: `${athleteName} telah berjaya dikeluarkan daripada senarai.`,
+    });
+  };
+
   return (
     <Card>
       <CardHeader>
@@ -40,7 +68,7 @@ export default function AthletesByHousePage() {
                 const participatedEvents = results
                   .filter(r => r.athleteId === athlete.id)
                   .map(r => events.find(e => e.id === r.eventId))
-                  .filter(Boolean); // Filter out undefined events
+                  .filter(Boolean);
                 return { ...athlete, participatedEvents };
               });
 
@@ -50,12 +78,33 @@ export default function AthletesByHousePage() {
                   {houseAthletes.length > 0 ? (
                     houseAthletes.map((athlete) => (
                       <AccordionItem value={athlete.id} key={athlete.id} className="border-b-0">
-                        <AccordionTrigger className="bg-muted hover:bg-muted/80 px-4 py-3 rounded-md text-base font-semibold">
-                          <div className="flex items-center gap-3">
-                            <User className="h-5 w-5 text-primary" />
-                            <span>{athlete.name}</span>
-                          </div>
-                        </AccordionTrigger>
+                        <div className="flex items-center gap-2 bg-muted rounded-md pr-2">
+                          <AccordionTrigger className="flex-1 bg-transparent hover:bg-transparent px-4 py-3 text-base font-semibold">
+                            <div className="flex items-center gap-3">
+                              <User className="h-5 w-5 text-primary" />
+                              <span>{athlete.name}</span>
+                            </div>
+                          </AccordionTrigger>
+                           <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                               <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive hover:bg-destructive/10">
+                                <Trash2 className="h-4 w-4" />
+                               </Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                              <AlertDialogHeader>
+                                <AlertDialogTitle>Adakah anda pasti?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                  Tindakan ini tidak boleh dibuat asal. Ini akan memadamkan rekod atlet {athlete.name} secara kekal.
+                                </AlertDialogDescription>
+                              </AlertDialogHeader>
+                              <AlertDialogFooter>
+                                <AlertDialogCancel>Batal</AlertDialogCancel>
+                                <AlertDialogAction onClick={() => handleDelete(athlete.id)}>Padam</AlertDialogAction>
+                              </AlertDialogFooter>
+                            </AlertDialogContent>
+                          </AlertDialog>
+                        </div>
                         <AccordionContent className="pt-2 pl-4">
                            {athlete.participatedEvents.length > 0 ? (
                             <ul className="space-y-2 pl-5 border-l-2 border-primary/20">

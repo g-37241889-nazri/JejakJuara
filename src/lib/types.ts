@@ -9,7 +9,8 @@ export type Athlete = {
   house: SportsHouse;
 };
 
-export type EventCategory = 'Lelaki B18' | 'Perempuan B18' | 'Lelaki B15' | 'Perempuan B15';
+export const eventCategories = ['Lelaki B18', 'Perempuan B18', 'Lelaki B15', 'Perempuan B15'] as const;
+export type EventCategory = (typeof eventCategories)[number];
 
 export type Event = {
   id: string;

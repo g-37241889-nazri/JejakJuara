@@ -42,7 +42,8 @@ import { useToast } from '@/hooks/use-toast';
 import { events as initialEvents } from '@/lib/data';
 import type { Event } from '@/lib/types';
 import { eventCategories } from '@/lib/types';
-import { PlusCircle, Edit, Trash2 } from 'lucide-react';
+import { PlusCircle, Edit, Trash2, LogIn, LogOut } from 'lucide-react';
+import { Label } from '@/components/ui/label';
 
 const eventSchema = z.object({
   id: z.string().optional(),
@@ -53,7 +54,11 @@ const eventSchema = z.object({
 
 type EventFormValues = z.infer<typeof eventSchema>;
 
+const adminPassword = "admin123"; // Simple hardcoded password
+
 export default function ManageEventsPage() {
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [password, setPassword] = useState('');
   const [events, setEvents] = useState<Event[]>(initialEvents);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState<Event | null>(null);
@@ -67,6 +72,31 @@ export default function ManageEventsPage() {
       time: '',
     },
   });
+
+  const handleAdminLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (password === adminPassword) {
+      setIsAdmin(true);
+      setPassword('');
+      toast({
+        title: "Login Berjaya",
+        description: "Anda kini boleh menguruskan acara.",
+      });
+    } else {
+      toast({
+        variant: 'destructive',
+        title: "Login Gagal",
+        description: "Kata laluan salah. Sila cuba lagi.",
+      });
+    }
+  };
+
+  const handleLogout = () => {
+    setIsAdmin(false);
+    toast({
+      title: "Log Keluar Berjaya",
+    });
+  };
 
   const handleDialogOpen = (event: Event | null) => {
     setEditingEvent(event);
@@ -121,6 +151,34 @@ export default function ManageEventsPage() {
     });
   };
 
+  if (!isAdmin) {
+    return (
+      <Card className="max-w-md mx-auto">
+        <CardHeader>
+          <CardTitle>Akses Admin Diperlukan</CardTitle>
+          <CardDescription>Sila masukkan kata laluan admin untuk mengurus acara.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleAdminLogin} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="password">Kata Laluan</Label>
+              <Input
+                id="password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+              />
+            </div>
+            <Button type="submit" className="w-full">
+              <LogIn className="mr-2 h-4 w-4" /> Log Masuk
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
+    );
+  }
+
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between">
@@ -128,77 +186,82 @@ export default function ManageEventsPage() {
           <CardTitle>Urus Acara</CardTitle>
           <CardDescription>Tambah, edit, atau padam acara sukan.</CardDescription>
         </div>
-        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-          <DialogTrigger asChild>
-            <Button onClick={() => handleDialogOpen(null)}>
-              <PlusCircle className="mr-2 h-4 w-4" />
-              Tambah Acara
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="sm:max-w-[425px]">
-            <DialogHeader>
-              <DialogTitle>{editingEvent ? 'Edit Acara' : 'Tambah Acara Baru'}</DialogTitle>
-            </DialogHeader>
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-4">
-                <FormField
-                  control={form.control}
-                  name="name"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Nama Acara</FormLabel>
-                      <FormControl>
-                        <Input placeholder="cth: 100m Lari Pecut" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="category"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Kategori</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+        <div className="flex items-center gap-4">
+          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+            <DialogTrigger asChild>
+              <Button onClick={() => handleDialogOpen(null)}>
+                <PlusCircle className="mr-2 h-4 w-4" />
+                Tambah Acara
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[425px]">
+              <DialogHeader>
+                <DialogTitle>{editingEvent ? 'Edit Acara' : 'Tambah Acara Baru'}</DialogTitle>
+              </DialogHeader>
+              <Form {...form}>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-4">
+                  <FormField
+                    control={form.control}
+                    name="name"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Nama Acara</FormLabel>
                         <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Pilih kategori" />
-                          </SelectTrigger>
+                          <Input placeholder="cth: 100m Lari Pecut" {...field} />
                         </FormControl>
-                        <SelectContent>
-                          {eventCategories.map(cat => (
-                            <SelectItem key={cat} value={cat}>{cat}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="time"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Masa</FormLabel>
-                      <FormControl>
-                        <Input placeholder="HH:MM (cth: 09:30)" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <DialogFooter>
-                  <DialogClose asChild>
-                    <Button type="button" variant="outline">Batal</Button>
-                  </DialogClose>
-                  <Button type="submit">{editingEvent ? 'Simpan Perubahan' : 'Tambah Acara'}</Button>
-                </DialogFooter>
-              </form>
-            </Form>
-          </DialogContent>
-        </Dialog>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="category"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Kategori</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Pilih kategori" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {eventCategories.map(cat => (
+                              <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="time"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Masa</FormLabel>
+                        <FormControl>
+                          <Input placeholder="HH:MM (cth: 09:30)" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <DialogFooter>
+                    <DialogClose asChild>
+                      <Button type="button" variant="outline">Batal</Button>
+                    </DialogClose>
+                    <Button type="submit">{editingEvent ? 'Simpan Perubahan' : 'Tambah Acara'}</Button>
+                  </DialogFooter>
+                </form>
+              </Form>
+            </DialogContent>
+          </Dialog>
+           <Button variant="outline" size="sm" onClick={handleLogout}>
+              <LogOut className="mr-2 h-4 w-4" /> Log Keluar
+            </Button>
+        </div>
       </CardHeader>
       <CardContent>
         <div className="border rounded-md">

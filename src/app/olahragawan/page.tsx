@@ -56,7 +56,10 @@ function getAthleteStats(): AthleteStats[] {
 
     // Check for broken records
     const record = pastRecords.find(r => r.eventName === event.name && r.category === event.category);
-    if (record && result.time < record.recordTime) {
+    if (record && result.time && record.recordTime && result.time < record.recordTime) {
+      athleteStat.recordsBroken += 1;
+    }
+    if (record && result.distance && record.recordDistance && result.distance > record.recordDistance) {
       athleteStat.recordsBroken += 1;
     }
 
@@ -68,9 +71,11 @@ function getAthleteStats(): AthleteStats[] {
      }
 
     // Calculate merit points
-    const meritPoints = calculateMeritPoints(result.time, event.name);
-    if (meritPoints > athleteStat.bestMeritPoints) {
-      athleteStat.bestMeritPoints = meritPoints;
+    if (result.time) {
+        const meritPoints = calculateMeritPoints(result.time, event.name);
+        if (meritPoints > athleteStat.bestMeritPoints) {
+            athleteStat.bestMeritPoints = meritPoints;
+        }
     }
   });
 

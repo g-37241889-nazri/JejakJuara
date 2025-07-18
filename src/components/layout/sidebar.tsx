@@ -3,11 +3,12 @@
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { SidebarContent, SidebarHeader, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from '@/components/ui/sidebar';
-import { Dumbbell, Calendar, Trophy, BarChart3, Medal, UserPlus, BrainCircuit, History, ListChecks, Users, Award, ClipboardList } from 'lucide-react';
+import { Dumbbell, Calendar, Trophy, BarChart3, Medal, UserPlus, BrainCircuit, History, ListChecks, Users, Award, ClipboardList, Target } from 'lucide-react';
 
 const links = [
   { href: '/schedule', label: 'Jadual Acara', icon: Calendar },
-  { href: '/results', label: 'Keputusan', icon: Trophy },
+  { href: '/results', label: 'Keputusan Balapan', icon: Trophy },
+  { href: '/acara-padang', label: 'Keputusan Padang', icon: Target },
   { href: '/leaderboard', label: 'Papan Pendahulu', icon: BarChart3 },
   { href: '/event-results', label: 'Paparan Keputusan', icon: ListChecks },
   { href: '/medals', label: 'Pungutan Pingat', icon: Medal },
@@ -16,7 +17,7 @@ const links = [
   { href: '/athletes-by-house', label: 'Senarai Atlet', icon: Users },
   { href: '/manage-events', label: 'Urus Acara', icon: ClipboardList },
   { href: '/predict', label: 'Ramalan Prestasi', icon: BrainCircuit },
-  { href: '/history', label: 'Rekod Lepas', icon: History },
+  { href: ' /history', label: 'Rekod Lepas', icon: History },
 ];
 
 export default function AppSidebar() {

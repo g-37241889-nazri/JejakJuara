@@ -12,17 +12,22 @@ export type Athlete = {
 export const eventCategories = ['Lelaki B12', 'Perempuan B12'] as const;
 export type EventCategory = (typeof eventCategories)[number];
 
+export const eventTypes = ['Balapan', 'Padang'] as const;
+export type EventType = (typeof eventTypes)[number];
+
 export type Event = {
   id: string;
   name: string; 
   category: EventCategory;
-  time: string; 
+  time: string;
+  type: EventType;
 };
 
 export type Result = {
   eventId: string;
   athleteId: string;
-  time: number; 
+  time?: number; 
+  distance?: number;
   position: number;
 };
 
@@ -39,5 +44,6 @@ export type PastChampionship = {
   eventName: string;
   category: EventCategory;
   recordHolder: string;
-  recordTime: number;
+  recordTime?: number;
+  recordDistance?: number;
 }

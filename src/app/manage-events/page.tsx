@@ -41,7 +41,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useToast } from '@/hooks/use-toast';
 import { events as initialEvents } from '@/lib/data';
 import type { Event } from '@/lib/types';
-import { eventCategories } from '@/lib/types';
+import { eventCategories, eventTypes } from '@/lib/types';
 import { PlusCircle, Edit, Trash2, LogIn, LogOut } from 'lucide-react';
 import { Label } from '@/components/ui/label';
 
@@ -49,6 +49,7 @@ const eventSchema = z.object({
   id: z.string().optional(),
   name: z.string().min(3, { message: 'Nama acara mesti sekurang-kurangnya 3 aksara.' }),
   category: z.enum(eventCategories, { required_error: 'Sila pilih kategori.' }),
+  type: z.enum(eventTypes, { required_error: 'Sila pilih jenis acara.' }),
   time: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/, { message: 'Format masa mesti HH:MM (e.g., 08:30).' }),
 });
 
@@ -69,6 +70,7 @@ export default function ManageEventsPage() {
     defaultValues: {
       name: '',
       category: undefined,
+      type: undefined,
       time: '',
     },
   });
@@ -105,6 +107,7 @@ export default function ManageEventsPage() {
         id: event.id,
         name: event.name,
         category: event.category,
+        type: event.type,
         time: event.time,
       });
     } else {
@@ -112,6 +115,7 @@ export default function ManageEventsPage() {
         id: `ev${Date.now()}`,
         name: '',
         category: undefined,
+        type: undefined,
         time: '',
       });
     }
@@ -215,6 +219,28 @@ export default function ManageEventsPage() {
                   />
                   <FormField
                     control={form.control}
+                    name="type"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Jenis Acara</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Pilih jenis" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {eventTypes.map(type => (
+                              <SelectItem key={type} value={type}>{type}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
                     name="category"
                     render={({ field }) => (
                       <FormItem>
@@ -269,6 +295,7 @@ export default function ManageEventsPage() {
             <TableHeader>
                 <TableRow>
                 <TableHead>Nama Acara</TableHead>
+                <TableHead>Jenis</TableHead>
                 <TableHead>Kategori</TableHead>
                 <TableHead>Masa</TableHead>
                 <TableHead className="text-right">Tindakan</TableHead>
@@ -278,6 +305,7 @@ export default function ManageEventsPage() {
                 {events.map(event => (
                 <TableRow key={event.id}>
                     <TableCell className="font-medium">{event.name}</TableCell>
+                    <TableCell>{event.type}</TableCell>
                     <TableCell>{event.category}</TableCell>
                     <TableCell>{event.time}</TableCell>
                     <TableCell className="text-right">

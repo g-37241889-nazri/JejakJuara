@@ -68,6 +68,8 @@ export default function ResultsPage() {
     })
     form.reset();
   }
+  
+  const trackEvents = events.filter(e => e.type === 'Balapan');
 
   if (!isAdmin) {
     return (
@@ -101,7 +103,7 @@ export default function ResultsPage() {
     <Card className="max-w-2xl mx-auto">
       <CardHeader className="flex flex-row items-start justify-between">
         <div>
-          <CardTitle>Input Keputusan Perlumbaan</CardTitle>
+          <CardTitle>Input Keputusan Acara Balapan</CardTitle>
           <CardDescription>Sediakan cara untuk penjaga masa menandakan masa penamat.</CardDescription>
         </div>
         <Button variant="outline" size="sm" onClick={handleLogout}>
@@ -124,7 +126,7 @@ export default function ResultsPage() {
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {events.map((event) => (
+                      {trackEvents.map((event) => (
                         <SelectItem key={event.id} value={event.id}>{event.name} - {event.category}</SelectItem>
                       ))}
                     </SelectContent>

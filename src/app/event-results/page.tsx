@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { events, athletes, results } from "@/lib/data";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Award, User, Clock } from "lucide-react";
+import { Award, User, Clock, Ruler } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const houseColors: { [key: string]: string } = {
@@ -54,7 +54,7 @@ export default function EventResultsPage() {
                         <TableHead>Ked.</TableHead>
                         <TableHead>Nama Peserta</TableHead>
                         <TableHead>Rumah Sukan</TableHead>
-                        <TableHead className="text-right">Masa (s)</TableHead>
+                        <TableHead className="text-right">{event.type === 'Balapan' ? 'Masa (s)' : 'Jarak (m)'}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -81,8 +81,8 @@ export default function EventResultsPage() {
                             </TableCell>
                             <TableCell className="text-right font-mono">
                                 <div className="flex items-center justify-end gap-2">
-                                    <Clock className="h-4 w-4 text-muted-foreground" />
-                                    {result.time.toFixed(2)}
+                                    {event.type === 'Balapan' ? <Clock className="h-4 w-4 text-muted-foreground" /> : <Ruler className="h-4 w-4 text-muted-foreground" />}
+                                    {event.type === 'Balapan' ? result.time?.toFixed(2) : result.distance?.toFixed(2)}
                                 </div>
                             </TableCell>
                           </TableRow>

@@ -14,7 +14,7 @@ const links = [
   { href: '/event-results', label: 'Paparan Keputusan', icon: ListChecks },
   { href: '/medals', label: 'Pungutan Pingat', icon: Medal },
   { href: '/olahragawan', label: 'Olahragawan', icon: Award },
-  { href: '/register', label: 'Pendaftaran Acara', icon: UserPlus },
+  { href: '/register', label: 'Pendaftaran Peserta', icon: UserPlus },
   { href: '/import-data', label: 'Import Data', icon: FileUp },
   { href: '/athletes-by-house', label: 'Senarai Atlet', icon: Users },
   { href: '/manage-events', label: 'Urus Acara', icon: ClipboardList },

@@ -20,35 +20,36 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { cn } from '@/lib/utils';
 
 
+const registerSchema = z.object({
+  athleteId: z.string({ required_error: 'Sila pilih seorang atlet.' }),
+  eventIds: z.array(z.string()).optional().default([]),
+}).refine(data => {
+  const selectedEvents = events.filter(e => data.eventIds.includes(e.id));
+  const individualTrack = selectedEvents.filter(e => e.type === 'Balapan' && !e.name.includes('Berganti-ganti')).length;
+  return individualTrack <= 2;
+}, {
+    message: "Hanya 2 acara balapan individu dibenarkan.",
+    path: ['eventIds'],
+}).refine(data => {
+  const selectedEvents = events.filter(e => data.eventIds.includes(e.id) && e.type === 'Balapan' && e.name.includes('Berganti-ganti')).length;
+  return selectedEvents <= 2;
+}, {
+    message: "Hanya 2 acara balapan berkumpulan dibenarkan.",
+    path: ['eventIds'],
+}).refine(data => {
+    const selectedEvents = events.filter(e => data.eventIds.includes(e.id));
+    const fieldEvents = selectedEvents.filter(e => e.type === 'Padang').length;
+    return fieldEvents <= 1;
+}, {
+    message: "Hanya 1 acara padang dibenarkan.",
+    path: ['eventIds'],
+});
+
+
 export default function RegisterPage() {
   const { toast } = useToast();
   const { athletes, events, addResult } = useContext(AppContext);
   
-  const registerSchema = z.object({
-    athleteId: z.string({ required_error: 'Sila pilih seorang atlet.' }),
-    eventIds: z.array(z.string()).optional().default([]),
-  }).refine(data => {
-    const selectedEvents = events.filter(e => data.eventIds.includes(e.id));
-    const individualTrack = selectedEvents.filter(e => e.type === 'Balapan' && !e.name.includes('Berganti-ganti')).length;
-    return individualTrack <= 2;
-  }, {
-      message: "Hanya 2 acara balapan individu dibenarkan.",
-      path: ['eventIds'],
-  }).refine(data => {
-    const selectedEvents = events.filter(e => e.type === 'Balapan' && e.name.includes('Berganti-ganti')).length;
-    return groupTrack <= 2;
-  }, {
-      message: "Hanya 2 acara balapan berkumpulan dibenarkan.",
-      path: ['eventIds'],
-  }).refine(data => {
-      const selectedEvents = events.filter(e => data.eventIds.includes(e.id));
-      const fieldEvents = selectedEvents.filter(e => e.type === 'Padang').length;
-      return fieldEvents <= 1;
-  }, {
-      message: "Hanya 1 acara padang dibenarkan.",
-      path: ['eventIds'],
-  });
-
   const form = useForm<z.infer<typeof registerSchema>>({
     resolver: zodResolver(registerSchema),
     defaultValues: {
@@ -88,7 +89,7 @@ export default function RegisterPage() {
   return (
     <Card className="max-w-3xl mx-auto">
       <CardHeader>
-        <CardTitle>Pendaftaran Peserta untuk Acara</CardTitle>
+        <CardTitle>Pendaftaran Peserta</CardTitle>
         <CardDescription>Pilih atlet dan daftarkan mereka untuk acara-acara yang disertai.</CardDescription>
       </CardHeader>
       <CardContent>

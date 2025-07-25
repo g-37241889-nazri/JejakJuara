@@ -1,12 +1,12 @@
 
 'use client';
-
+import { useContext } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { events, athletes, results } from "@/lib/data";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Award, User, Clock, Ruler } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { AppContext } from '@/context/AppContext';
 
 const houseColors: { [key: string]: string } = {
   Murphy: "bg-yellow-500",
@@ -22,13 +22,20 @@ const medalColors: { [key: number]: string } = {
 };
 
 export default function EventResultsPage() {
+  const { events, athletes, results } = useContext(AppContext);
+
   const eventsWithResults = events.map(event => {
     const eventResults = results
-      .filter(r => r.eventId === event.id)
-      .sort((a, b) => a.position - b.position)
-      .map(result => {
+      .filter(r => r.eventId === event.id && (r.time || r.distance)) // Only show athletes with results
+      .sort((a, b) => {
+          if(event.type === 'Balapan') {
+              return (a.time || 999) - (b.time || 999);
+          }
+          return (b.distance || 0) - (a.distance || 0);
+      })
+      .map((result, index) => {
         const athlete = athletes.find(a => a.id === result.athleteId);
-        return { ...result, athlete };
+        return { ...result, athlete, position: index + 1 }; // Assign position based on sort
       });
     return { ...event, results: eventResults };
   }).filter(event => event.results.length > 0);

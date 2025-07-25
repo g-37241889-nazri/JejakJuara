@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useContext } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -11,45 +11,48 @@ import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { sportsHouses, schoolYears, events } from '@/lib/data';
+import { sportsHouses, schoolYears } from '@/lib/data';
 import { useToast } from "@/hooks/use-toast";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { User, UploadCloud, Download } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Checkbox } from '@/components/ui/checkbox';
-
-const registerSchema = z.object({
-  name: z.string().min(3, { message: 'Nama mesti sekurang-kurangnya 3 aksara.' }),
-  year: z.string({ required_error: 'Sila pilih tahun.' }),
-  house: z.enum(['Murphy', 'Heyden', 'Weber', 'Maccarty'], { required_error: 'Sila pilih rumah sukan.' }),
-  eventIds: z.array(z.string()).optional().default([]),
-}).refine(data => {
-  const selectedEvents = events.filter(e => data.eventIds.includes(e.id));
-  const individualTrack = selectedEvents.filter(e => e.type === 'Balapan' && !e.name.includes('Berganti-ganti')).length;
-  return individualTrack <= 2;
-}, {
-    message: "Hanya 2 acara balapan individu dibenarkan.",
-    path: ['eventIds'],
-}).refine(data => {
-  const selectedEvents = events.filter(e => data.eventIds.includes(e.id));
-  const groupTrack = selectedEvents.filter(e => e.type === 'Balapan' && e.name.includes('Berganti-ganti')).length;
-  return groupTrack <= 2;
-}, {
-    message: "Hanya 2 acara balapan berkumpulan dibenarkan.",
-    path: ['eventIds'],
-}).refine(data => {
-    const selectedEvents = events.filter(e => data.eventIds.includes(e.id));
-    const fieldEvents = selectedEvents.filter(e => e.type === 'Padang').length;
-    return fieldEvents <= 1;
-}, {
-    message: "Hanya 1 acara padang dibenarkan.",
-    path: ['eventIds'],
-});
+import { AppContext } from '@/context/AppContext';
+import type { Athlete } from '@/lib/types';
 
 
 export default function RegisterPage() {
   const { toast } = useToast();
   const [csvFile, setCsvFile] = useState<File | null>(null);
+  const { athletes, setAthletes, events, addResult } = useContext(AppContext);
+  
+  const registerSchema = z.object({
+    name: z.string().min(3, { message: 'Nama mesti sekurang-kurangnya 3 aksara.' }),
+    year: z.string({ required_error: 'Sila pilih tahun.' }),
+    house: z.enum(['Murphy', 'Heyden', 'Weber', 'Maccarty'], { required_error: 'Sila pilih rumah sukan.' }),
+    eventIds: z.array(z.string()).optional().default([]),
+  }).refine(data => {
+    const selectedEvents = events.filter(e => data.eventIds.includes(e.id));
+    const individualTrack = selectedEvents.filter(e => e.type === 'Balapan' && !e.name.includes('Berganti-ganti')).length;
+    return individualTrack <= 2;
+  }, {
+      message: "Hanya 2 acara balapan individu dibenarkan.",
+      path: ['eventIds'],
+  }).refine(data => {
+    const selectedEvents = events.filter(e => data.eventIds.includes(e.id));
+    const groupTrack = selectedEvents.filter(e => e.type === 'Balapan' && e.name.includes('Berganti-ganti')).length;
+    return groupTrack <= 2;
+  }, {
+      message: "Hanya 2 acara balapan berkumpulan dibenarkan.",
+      path: ['eventIds'],
+  }).refine(data => {
+      const selectedEvents = events.filter(e => data.eventIds.includes(e.id));
+      const fieldEvents = selectedEvents.filter(e => e.type === 'Padang').length;
+      return fieldEvents <= 1;
+  }, {
+      message: "Hanya 1 acara padang dibenarkan.",
+      path: ['eventIds'],
+  });
 
   const form = useForm<z.infer<typeof registerSchema>>({
     resolver: zodResolver(registerSchema),
@@ -60,7 +63,23 @@ export default function RegisterPage() {
   });
 
   function onIndividualSubmit(values: z.infer<typeof registerSchema>) {
-    console.log(values);
+    const newAthlete: Athlete = {
+        id: `ath${Date.now()}`,
+        name: values.name,
+        year: values.year as any,
+        house: values.house,
+    };
+    
+    setAthletes(prev => [...prev, newAthlete]);
+
+    values.eventIds.forEach(eventId => {
+        addResult({
+            eventId: eventId,
+            athleteId: newAthlete.id,
+            position: 0, // Placeholder, will be updated when results are in
+        });
+    });
+
     toast({
       title: "Pendaftaran Berjaya",
       description: `${values.name} telah berjaya didaftarkan untuk ${values.eventIds.length} acara.`,
@@ -99,14 +118,17 @@ export default function RegisterPage() {
         return;
       }
 
-      const participants = lines.map(line => {
-        const data = line.trim().split(',');
+      const participants: Athlete[] = lines.map(line => {
+        const [name, year, house] = line.trim().split(',');
         return {
-          name: data[0],
-          year: data[1],
-          house: data[2],
+          id: `ath${Date.now()}-${Math.random()}`,
+          name: name,
+          year: year as any,
+          house: house as any,
         };
       });
+
+      setAthletes(prev => [...prev, ...participants]);
 
       console.log('Peserta yang diimport:', participants);
       toast({
@@ -398,5 +420,3 @@ export default function RegisterPage() {
     </Card>
   );
 }
-
-    

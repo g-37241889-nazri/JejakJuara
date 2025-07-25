@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useContext } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -39,11 +39,11 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import { events as initialEvents } from '@/lib/data';
 import type { Event } from '@/lib/types';
 import { eventCategories, eventTypes } from '@/lib/types';
 import { PlusCircle, Edit, Trash2, LogIn, LogOut } from 'lucide-react';
 import { Label } from '@/components/ui/label';
+import { AppContext } from '@/context/AppContext';
 
 const eventSchema = z.object({
   id: z.string().optional(),
@@ -60,7 +60,7 @@ const adminPassword = "admin123"; // Simple hardcoded password
 export default function ManageEventsPage() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [password, setPassword] = useState('');
-  const [events, setEvents] = useState<Event[]>(initialEvents);
+  const { events, setEvents } = useContext(AppContext);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState<Event | null>(null);
   const { toast } = useToast();

@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useContext } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -12,11 +12,11 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from "@/hooks/use-toast";
-import { athletes, events } from '@/lib/data';
 import { LogIn, LogOut } from 'lucide-react';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
+import { AppContext } from '@/context/AppContext';
 
 const attemptSchema = z.object({
   value: z.coerce.number().optional(),
@@ -47,6 +47,7 @@ export default function FieldEventsPage() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [password, setPassword] = useState('');
   const { toast } = useToast();
+  const { athletes, events, updateResult } = useContext(AppContext);
 
   const form = useForm<z.infer<typeof fieldResultSchema>>({
     resolver: zodResolver(fieldResultSchema),
@@ -115,7 +116,8 @@ export default function FieldEventsPage() {
 
     const bestResult = Math.max(...attempts);
     
-    console.log({ ...values, bestResult });
+    // This is a simplified submission. A real app would sort and assign positions.
+    updateResult(values.eventId, values.athleteId, { distance: bestResult, position: 1 });
 
     const eventName = events.find(e => e.id === values.eventId)?.name;
     const athleteName = athletes.find(a => a.id === values.athleteId)?.name;

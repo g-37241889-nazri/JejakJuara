@@ -1,3 +1,4 @@
+
 export type SportsHouse = 'Murphy' | 'Heyden' | 'Weber' | 'Maccarty';
 
 export type SchoolYear = 'Tahun 1' | 'Tahun 2' | 'Tahun 3' | 'Tahun 4' | 'Tahun 5' | 'Tahun 6';

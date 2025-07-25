@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from "react";
+import { useState, useContext } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -18,10 +18,10 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { athletes as initialAthletes, events, results, sportsHouses } from "@/lib/data";
-import type { Athlete } from "@/lib/types";
+import { sportsHouses } from "@/lib/data";
 import { User, Footprints, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { AppContext } from "@/context/AppContext";
 
 const houseColors: { [key: string]: string } = {
   Murphy: "bg-yellow-500",
@@ -31,7 +31,7 @@ const houseColors: { [key: string]: string } = {
 };
 
 export default function AthletesByHousePage() {
-  const [athletes, setAthletes] = useState<Athlete[]>(initialAthletes);
+  const { athletes, setAthletes, events, results } = useContext(AppContext);
   const { toast } = useToast();
 
   const handleDelete = (athleteId: string) => {

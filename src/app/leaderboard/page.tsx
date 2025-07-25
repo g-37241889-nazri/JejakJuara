@@ -1,12 +1,13 @@
 
 'use client';
 
+import { useContext } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { events, athletes, results } from "@/lib/data";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Award, Clock, Ruler } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { AppContext } from '@/context/AppContext';
 
 const houseColors: { [key: string]: string } = {
   Murphy: "bg-yellow-500",
@@ -16,6 +17,7 @@ const houseColors: { [key: string]: string } = {
 };
 
 export default function LeaderboardPage() {
+  const { events, athletes, results } = useContext(AppContext);
   const eventsWithResults = events.filter(event => results.some(r => r.eventId === event.id));
 
   return (
@@ -33,8 +35,14 @@ export default function LeaderboardPage() {
           </TabsList>
           {eventsWithResults.map((event) => {
             const eventResults = results
-              .filter(r => r.eventId === event.id)
-              .sort((a, b) => a.position - b.position);
+              .filter(r => r.eventId === event.id && (r.time || r.distance))
+              .sort((a, b) => {
+                  if(event.type === 'Balapan') {
+                      return (a.time || 999) - (b.time || 999);
+                  }
+                  return (b.distance || 0) - (a.distance || 0);
+              })
+              .map((res, index) => ({...res, position: index + 1 }));
             
             return (
               <TabsContent key={event.id} value={event.id}>

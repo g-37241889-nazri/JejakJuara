@@ -1,12 +1,14 @@
 
 'use client';
 
+import { useContext } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { athletes, events, results, pastRecords } from "@/lib/data";
-import { Award, Star, Shield, Trophy } from "lucide-react";
+import { pastRecords } from "@/lib/data";
+import { Award, Star, Trophy } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { AppContext } from '@/context/AppContext';
 
 type AthleteStats = {
   id: string;
@@ -30,71 +32,6 @@ function calculateMeritPoints(time: number, eventName: string): number {
   return Math.round(points);
 }
 
-
-function getAthleteStats(): AthleteStats[] {
-  const stats: { [key: string]: AthleteStats } = {};
-
-  athletes.forEach(athlete => {
-    stats[athlete.id] = {
-      id: athlete.id,
-      name: athlete.name,
-      house: athlete.house,
-      year: athlete.year,
-      recordsBroken: 0,
-      medals: { gold: 0, silver: 0, bronze: 0 },
-      bestMeritPoints: 0,
-      totalPoints: 0,
-    };
-  });
-
-  results.forEach(result => {
-    if (!stats[result.athleteId]) return;
-
-    const athleteStat = stats[result.athleteId];
-    const event = events.find(e => e.id === result.eventId);
-    if (!event) return;
-
-    // Check for broken records
-    const record = pastRecords.find(r => r.eventName === event.name && r.category === event.category);
-    if (record && result.time && record.recordTime && result.time < record.recordTime) {
-      athleteStat.recordsBroken += 1;
-    }
-    if (record && result.distance && record.recordDistance && result.distance > record.recordDistance) {
-      athleteStat.recordsBroken += 1;
-    }
-
-    // Tally medals for individual events
-     if (!event.name.toLowerCase().includes('berganti-ganti')) {
-        if (result.position === 1) athleteStat.medals.gold += 1;
-        if (result.position === 2) athleteStat.medals.silver += 1;
-        if (result.position === 3) athleteStat.medals.bronze += 1;
-     }
-
-    // Calculate merit points
-    if (result.time) {
-        const meritPoints = calculateMeritPoints(result.time, event.name);
-        if (meritPoints > athleteStat.bestMeritPoints) {
-            athleteStat.bestMeritPoints = meritPoints;
-        }
-    }
-  });
-
-  // Calculate total points and sort
-  return Object.values(stats)
-    .map(stat => {
-        // Point system: Record = 10000, Gold = 100, Silver = 50, Bronze = 25
-        const points = 
-            stat.recordsBroken * 10000 +
-            stat.medals.gold * 100 +
-            stat.medals.silver * 50 +
-            stat.medals.bronze * 25 +
-            stat.bestMeritPoints;
-        stat.totalPoints = points;
-        return stat;
-    })
-    .sort((a, b) => b.totalPoints - a.totalPoints);
-}
-
 const houseColors: { [key: string]: string } = {
   Murphy: "bg-yellow-500",
   Heyden: "bg-red-500",
@@ -103,6 +40,81 @@ const houseColors: { [key: string]: string } = {
 };
 
 export default function SportsmanPage() {
+    const { athletes, events, results } = useContext(AppContext);
+
+    function getAthleteStats(): AthleteStats[] {
+        const stats: { [key: string]: AthleteStats } = {};
+
+        athletes.forEach(athlete => {
+            stats[athlete.id] = {
+            id: athlete.id,
+            name: athlete.name,
+            house: athlete.house,
+            year: athlete.year,
+            recordsBroken: 0,
+            medals: { gold: 0, silver: 0, bronze: 0 },
+            bestMeritPoints: 0,
+            totalPoints: 0,
+            };
+        });
+
+        events.forEach(event => {
+            const eventResults = results
+            .filter(r => r.eventId === event.id && (r.time || r.distance))
+            .sort((a, b) => {
+                if (event.type === 'Balapan') {
+                    return (a.time || 999) - (b.time || 999);
+                }
+                return (b.distance || 0) - (a.distance || 0);
+            });
+
+            eventResults.forEach((result, index) => {
+                if (!stats[result.athleteId]) return;
+                const athleteStat = stats[result.athleteId];
+                const position = index + 1;
+
+                // Check for broken records
+                const record = pastRecords.find(r => r.eventName === event.name && r.category === event.category);
+                if (record && result.time && record.recordTime && result.time < record.recordTime) {
+                    athleteStat.recordsBroken += 1;
+                }
+                if (record && result.distance && record.recordDistance && result.distance > record.recordDistance) {
+                    athleteStat.recordsBroken += 1;
+                }
+
+                // Tally medals for individual events
+                if (!event.name.toLowerCase().includes('berganti-ganti')) {
+                    if (position === 1) athleteStat.medals.gold += 1;
+                    if (position === 2) athleteStat.medals.silver += 1;
+                    if (position === 3) athleteStat.medals.bronze += 1;
+                }
+
+                // Calculate merit points
+                if (result.time) {
+                    const meritPoints = calculateMeritPoints(result.time, event.name);
+                    if (meritPoints > athleteStat.bestMeritPoints) {
+                        athleteStat.bestMeritPoints = meritPoints;
+                    }
+                }
+            });
+        });
+
+        // Calculate total points and sort
+        return Object.values(stats)
+            .map(stat => {
+                // Point system: Record = 10000, Gold = 100, Silver = 50, Bronze = 25
+                const points = 
+                    stat.recordsBroken * 10000 +
+                    stat.medals.gold * 100 +
+                    stat.medals.silver * 50 +
+                    stat.medals.bronze * 25 +
+                    stat.bestMeritPoints;
+                stat.totalPoints = points;
+                return stat;
+            })
+            .sort((a, b) => b.totalPoints - a.totalPoints);
+    }
+
   const allStats = getAthleteStats();
   const yearsToDisplay: ('Tahun 4' | 'Tahun 5' | 'Tahun 6')[] = ['Tahun 4', 'Tahun 5', 'Tahun 6'];
 

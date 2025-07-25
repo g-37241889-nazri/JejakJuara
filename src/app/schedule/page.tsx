@@ -1,9 +1,15 @@
+
+'use client';
+
+import { useContext } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { events } from "@/lib/data";
 import { Footprints, Clock } from "lucide-react";
+import { AppContext } from '@/context/AppContext';
 
 export default function SchedulePage() {
+  const { events } = useContext(AppContext);
+
   return (
     <Card>
       <CardHeader>

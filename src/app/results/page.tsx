@@ -1,6 +1,7 @@
+
 'use client';
 
-import { useState } from 'react';
+import { useState, useContext } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -11,9 +12,9 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from "@/hooks/use-toast";
-import { athletes, events } from '@/lib/data';
 import { LogIn, LogOut } from 'lucide-react';
 import { Label } from '@/components/ui/label';
+import { AppContext } from '@/context/AppContext';
 
 const resultSchema = z.object({
   eventId: z.string({ required_error: 'Sila pilih acara.' }),
@@ -26,7 +27,8 @@ const adminPassword = "admin123"; // Simple hardcoded password
 export default function ResultsPage() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [password, setPassword] = useState('');
-  const { toast } = useToast()
+  const { toast } = useToast();
+  const { athletes, events, updateResult } = useContext(AppContext);
 
   const form = useForm<z.infer<typeof resultSchema>>({
     resolver: zodResolver(resultSchema),
@@ -59,7 +61,9 @@ export default function ResultsPage() {
   }
 
   function onSubmit(values: z.infer<typeof resultSchema>) {
-    console.log(values);
+    // This is a simplified submission. A real app would sort and assign positions.
+    updateResult(values.eventId, values.athleteId, { time: values.time, position: 1 });
+
     const eventName = events.find(e => e.id === values.eventId)?.name;
     const athleteName = athletes.find(a => a.id === values.athleteId)?.name;
     toast({

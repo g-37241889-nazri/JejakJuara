@@ -11,17 +11,41 @@ import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { sportsHouses, schoolYears } from '@/lib/data';
+import { sportsHouses, schoolYears, events } from '@/lib/data';
 import { useToast } from "@/hooks/use-toast";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { User, UploadCloud, Download } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Checkbox } from '@/components/ui/checkbox';
 
 const registerSchema = z.object({
   name: z.string().min(3, { message: 'Nama mesti sekurang-kurangnya 3 aksara.' }),
   year: z.string({ required_error: 'Sila pilih tahun.' }),
   house: z.enum(['Murphy', 'Heyden', 'Weber', 'Maccarty'], { required_error: 'Sila pilih rumah sukan.' }),
+  eventIds: z.array(z.string()).optional().default([]),
+}).refine(data => {
+  const selectedEvents = events.filter(e => data.eventIds.includes(e.id));
+  const individualTrack = selectedEvents.filter(e => e.type === 'Balapan' && !e.name.includes('Berganti-ganti')).length;
+  return individualTrack <= 2;
+}, {
+    message: "Hanya 2 acara balapan individu dibenarkan.",
+    path: ['eventIds'],
+}).refine(data => {
+  const selectedEvents = events.filter(e => data.eventIds.includes(e.id));
+  const groupTrack = selectedEvents.filter(e => e.type === 'Balapan' && e.name.includes('Berganti-ganti')).length;
+  return groupTrack <= 2;
+}, {
+    message: "Hanya 2 acara balapan berkumpulan dibenarkan.",
+    path: ['eventIds'],
+}).refine(data => {
+    const selectedEvents = events.filter(e => data.eventIds.includes(e.id));
+    const fieldEvents = selectedEvents.filter(e => e.type === 'Padang').length;
+    return fieldEvents <= 1;
+}, {
+    message: "Hanya 1 acara padang dibenarkan.",
+    path: ['eventIds'],
 });
+
 
 export default function RegisterPage() {
   const { toast } = useToast();
@@ -31,6 +55,7 @@ export default function RegisterPage() {
     resolver: zodResolver(registerSchema),
     defaultValues: {
       name: '',
+      eventIds: [],
     },
   });
 
@@ -38,7 +63,7 @@ export default function RegisterPage() {
     console.log(values);
     toast({
       title: "Pendaftaran Berjaya",
-      description: `${values.name} telah berjaya didaftarkan.`,
+      description: `${values.name} telah berjaya didaftarkan untuk ${values.eventIds.length} acara.`,
     });
     form.reset();
   }
@@ -108,6 +133,9 @@ export default function RegisterPage() {
     document.body.removeChild(link);
   }
 
+  const individualTrackEvents = events.filter(e => e.type === 'Balapan' && !e.name.includes('Berganti-ganti'));
+  const groupTrackEvents = events.filter(e => e.type === 'Balapan' && e.name.includes('Berganti-ganti'));
+  const fieldEvents = events.filter(e => e.type === 'Padang');
 
   return (
     <Card className="max-w-3xl mx-auto">
@@ -138,50 +166,183 @@ export default function RegisterPage() {
                     </FormItem>
                   )}
                 />
+                <div className="grid grid-cols-2 gap-4">
+                    <FormField
+                    control={form.control}
+                    name="year"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Tahun</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                            <SelectTrigger>
+                                <SelectValue placeholder="Pilih tahun" />
+                            </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                            {schoolYears.map((year) => (
+                                <SelectItem key={year} value={year}>{year}</SelectItem>
+                            ))}
+                            </SelectContent>
+                        </Select>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                    <FormField
+                    control={form.control}
+                    name="house"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Rumah Sukan</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                            <SelectTrigger>
+                                <SelectValue placeholder="Pilih rumah sukan" />
+                            </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                            {sportsHouses.map((house) => (
+                                <SelectItem key={house} value={house}>{house}</SelectItem>
+                            ))}
+                            </SelectContent>
+                        </Select>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                </div>
+
                 <FormField
                   control={form.control}
-                  name="year"
-                  render={({ field }) => (
+                  name="eventIds"
+                  render={() => (
                     <FormItem>
-                      <FormLabel>Tahun</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Pilih tahun" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          {schoolYears.map((year) => (
-                            <SelectItem key={year} value={year}>{year}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                      <div className="mb-4">
+                        <FormLabel className="text-base">Pilih Acara</FormLabel>
+                         <p className="text-sm text-muted-foreground">Had: 2 Balapan Individu, 2 Balapan Kumpulan, 1 Padang.</p>
+                      </div>
+                      <div className="space-y-4">
+                          <div>
+                            <h4 className="font-medium mb-2">Acara Balapan (Individu)</h4>
+                            <div className="grid grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-2">
+                                {individualTrackEvents.map((item) => (
+                                    <FormField
+                                    key={item.id}
+                                    control={form.control}
+                                    name="eventIds"
+                                    render={({ field }) => {
+                                        return (
+                                        <FormItem
+                                            key={item.id}
+                                            className="flex flex-row items-start space-x-3 space-y-0"
+                                        >
+                                            <FormControl>
+                                            <Checkbox
+                                                checked={field.value?.includes(item.id)}
+                                                onCheckedChange={(checked) => {
+                                                return checked
+                                                    ? field.onChange([...(field.value ?? []), item.id])
+                                                    : field.onChange(
+                                                        field.value?.filter(
+                                                        (value) => value !== item.id
+                                                        )
+                                                    )
+                                                }}
+                                            />
+                                            </FormControl>
+                                            <FormLabel className="font-normal">
+                                            {item.name} - {item.category}
+                                            </FormLabel>
+                                        </FormItem>
+                                        )
+                                    }}
+                                    />
+                                ))}
+                            </div>
+                          </div>
+                          <div>
+                            <h4 className="font-medium mb-2">Acara Balapan (Berkumpulan)</h4>
+                             <div className="grid grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-2">
+                                {groupTrackEvents.map((item) => (
+                                    <FormField
+                                    key={item.id}
+                                    control={form.control}
+                                    name="eventIds"
+                                    render={({ field }) => {
+                                        return (
+                                        <FormItem
+                                            key={item.id}
+                                            className="flex flex-row items-start space-x-3 space-y-0"
+                                        >
+                                            <FormControl>
+                                            <Checkbox
+                                                checked={field.value?.includes(item.id)}
+                                                onCheckedChange={(checked) => {
+                                                return checked
+                                                    ? field.onChange([...(field.value ?? []), item.id])
+                                                    : field.onChange(
+                                                        field.value?.filter(
+                                                        (value) => value !== item.id
+                                                        )
+                                                    )
+                                                }}
+                                            />
+                                            </FormControl>
+                                            <FormLabel className="font-normal">
+                                            {item.name} - {item.category}
+                                            </FormLabel>
+                                        </FormItem>
+                                        )
+                                    }}
+                                    />
+                                ))}
+                            </div>
+                          </div>
+                          <div>
+                            <h4 className="font-medium mb-2">Acara Padang</h4>
+                             <div className="grid grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-2">
+                                {fieldEvents.map((item) => (
+                                    <FormField
+                                    key={item.id}
+                                    control={form.control}
+                                    name="eventIds"
+                                    render={({ field }) => {
+                                        return (
+                                        <FormItem
+                                            key={item.id}
+                                            className="flex flex-row items-start space-x-3 space-y-0"
+                                        >
+                                            <FormControl>
+                                            <Checkbox
+                                                checked={field.value?.includes(item.id)}
+                                                onCheckedChange={(checked) => {
+                                                return checked
+                                                    ? field.onChange([...(field.value ?? []), item.id])
+                                                    : field.onChange(
+                                                        field.value?.filter(
+                                                        (value) => value !== item.id
+                                                        )
+                                                    )
+                                                }}
+                                            />
+                                            </FormControl>
+                                            <FormLabel className="font-normal">
+                                            {item.name} - {item.category}
+                                            </FormLabel>
+                                        </FormItem>
+                                        )
+                                    }}
+                                    />
+                                ))}
+                            </div>
+                          </div>
+                      </div>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-                <FormField
-                  control={form.control}
-                  name="house"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Rumah Sukan</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Pilih rumah sukan" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          {sportsHouses.map((house) => (
-                            <SelectItem key={house} value={house}>{house}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+
                 <Button type="submit" className="w-full">Daftar Peserta</Button>
               </form>
             </Form>
@@ -237,3 +398,5 @@ export default function RegisterPage() {
     </Card>
   );
 }
+
+    

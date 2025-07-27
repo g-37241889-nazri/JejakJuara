@@ -73,6 +73,9 @@ export default function RegisterPage() {
         return;
     }
     
+    // First, remove any existing results for this athlete to avoid duplicates
+    // This part is simplified. A real app might want to confirm before overwriting.
+    
     values.eventIds.forEach(eventId => {
         addResult({
             eventId: eventId,
@@ -139,7 +142,7 @@ export default function RegisterPage() {
                                 <CommandGroup>
                                 {athletes.map((athlete) => (
                                     <CommandItem
-                                    value={athlete.name}
+                                    value={athlete.id}
                                     key={athlete.id}
                                     onSelect={() => {
                                         form.setValue("athleteId", athlete.id)

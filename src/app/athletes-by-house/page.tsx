@@ -31,12 +31,12 @@ const houseColors: { [key: string]: string } = {
 };
 
 export default function AthletesByHousePage() {
-  const { athletes, setAthletes, events, results } = useContext(AppContext);
+  const { athletes, deleteAthlete, events, results } = useContext(AppContext);
   const { toast } = useToast();
 
   const handleDelete = (athleteId: string) => {
     const athleteName = athletes.find(a => a.id === athleteId)?.name || 'Atlet';
-    setAthletes(prev => prev.filter(athlete => athlete.id !== athleteId));
+    deleteAthlete(athleteId);
     toast({
       title: "Berjaya Dipadam",
       description: `${athleteName} telah berjaya dikeluarkan daripada senarai.`,

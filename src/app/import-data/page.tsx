@@ -18,7 +18,7 @@ const adminPassword = "admin123";
 export default function ImportDataPage() {
   const { toast } = useToast();
   const [csvFile, setCsvFile] = useState<File | null>(null);
-  const { setAthletes } = useContext(AppContext);
+  const { athletes, setAthletes } = useContext(AppContext);
   const [isAdmin, setIsAdmin] = useState(false);
   const [password, setPassword] = useState('');
   
@@ -66,7 +66,6 @@ export default function ImportDataPage() {
     const reader = new FileReader();
     reader.onload = (e) => {
       const text = e.target?.result as string;
-      // Basic CSV parsing. Assumes no commas in names.
       const lines = text.split('\n').filter(line => line.trim() !== '');
       const headers = lines.shift()?.trim().split(',');
       if (!headers || headers.join(',') !== 'nama,tahun,rumah_sukan') {
@@ -78,22 +77,32 @@ export default function ImportDataPage() {
         return;
       }
 
-      const participants: Athlete[] = lines.map(line => {
+      const newAthletes: Athlete[] = lines.map((line, index) => {
         const [name, year, house] = line.trim().split(',');
         return {
-          id: `ath${Date.now()}-${Math.random()}`,
+          id: `csv${Date.now()}-${index}`, // Simple unique ID
           name: name,
           year: year as any,
           house: house as any,
         };
       });
 
-      setAthletes(prev => [...prev, ...participants]);
+      // Combine with existing athletes, overwrite if ID exists or add if new
+      const updatedAthletes = [...athletes];
+      newAthletes.forEach(newAthlete => {
+          const existingIndex = updatedAthletes.findIndex(a => a.name.toLowerCase() === newAthlete.name.toLowerCase()); // Avoid duplicates by name
+          if (existingIndex > -1) {
+              // updatedAthletes[existingIndex] = newAthlete; // Option to update existing
+          } else {
+              updatedAthletes.push(newAthlete);
+          }
+      });
+      
+      setAthletes(updatedAthletes);
 
-      console.log('Peserta yang diimport:', participants);
       toast({
         title: 'Import Berjaya',
-        description: `${participants.length} peserta telah berjaya diimport dari fail CSV.`,
+        description: `${newAthletes.length} peserta telah berjaya diimport dari fail CSV.`,
       });
       setCsvFile(null);
       // Reset file input

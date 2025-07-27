@@ -46,7 +46,6 @@ import { Label } from '@/components/ui/label';
 import { AppContext } from '@/context/AppContext';
 
 const eventSchema = z.object({
-  id: z.string().optional(),
   name: z.string().min(3, { message: 'Nama acara mesti sekurang-kurangnya 3 aksara.' }),
   category: z.enum(eventCategories, { required_error: 'Sila pilih kategori.' }),
   type: z.enum(eventTypes, { required_error: 'Sila pilih jenis acara.' }),
@@ -60,7 +59,7 @@ const adminPassword = "admin123"; // Simple hardcoded password
 export default function ManageEventsPage() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [password, setPassword] = useState('');
-  const { events, setEvents } = useContext(AppContext);
+  const { events, addEvent, updateEvent, deleteEvent } = useContext(AppContext);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState<Event | null>(null);
   const { toast } = useToast();
@@ -104,7 +103,6 @@ export default function ManageEventsPage() {
     setEditingEvent(event);
     if (event) {
       form.reset({
-        id: event.id,
         name: event.name,
         category: event.category,
         type: event.type,
@@ -112,7 +110,6 @@ export default function ManageEventsPage() {
       });
     } else {
       form.reset({
-        id: `ev${Date.now()}`,
         name: '',
         category: undefined,
         type: undefined,
@@ -125,18 +122,14 @@ export default function ManageEventsPage() {
   const onSubmit = (data: EventFormValues) => {
     if (editingEvent) {
       // Update event
-      setEvents(prev => prev.map(e => (e.id === editingEvent.id ? { ...e, ...data } : e)));
+      updateEvent(editingEvent.id, data);
       toast({
         title: 'Acara Dikemaskini',
         description: `Acara "${data.name}" telah berjaya dikemaskini.`,
       });
     } else {
       // Add new event
-      const newEvent: Event = {
-        id: data.id || `ev${Date.now()}`,
-        ...data,
-      } as Event;
-      setEvents(prev => [...prev, newEvent]);
+      addEvent(data);
       toast({
         title: 'Acara Ditambah',
         description: `Acara "${data.name}" telah berjaya ditambah.`,
@@ -148,7 +141,7 @@ export default function ManageEventsPage() {
 
   const handleDelete = (eventId: string) => {
     const eventName = events.find(e => e.id === eventId)?.name || 'Acara';
-    setEvents(prev => prev.filter(event => event.id !== eventId));
+    deleteEvent(eventId);
     toast({
       title: 'Acara Dipadam',
       description: `Acara "${eventName}" telah berjaya dipadam.`,

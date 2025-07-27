@@ -23,6 +23,7 @@ const createRegisterSchema = (events: Event[]) => z.object({
   athleteId: z.string({ required_error: 'Sila pilih seorang atlet.' }),
   eventIds: z.array(z.string()).optional().default([]),
 }).refine(data => {
+  if (!data.eventIds) return true;
   const selectedEvents = events.filter(e => data.eventIds.includes(e.id));
   const individualTrack = selectedEvents.filter(e => e.type === 'Balapan' && !e.name.includes('Berganti-ganti')).length;
   return individualTrack <= 2;
@@ -30,12 +31,14 @@ const createRegisterSchema = (events: Event[]) => z.object({
     message: "Hanya 2 acara balapan individu dibenarkan.",
     path: ['eventIds'],
 }).refine(data => {
+  if (!data.eventIds) return true;
   const selectedEvents = events.filter(e => data.eventIds.includes(e.id) && e.type === 'Balapan' && e.name.includes('Berganti-ganti')).length;
   return selectedEvents <= 2;
 }, {
     message: "Hanya 2 acara balapan berkumpulan dibenarkan.",
     path: ['eventIds'],
 }).refine(data => {
+    if (!data.eventIds) return true;
     const selectedEvents = events.filter(e => data.eventIds.includes(e.id));
     const fieldEvents = selectedEvents.filter(e => e.type === 'Padang').length;
     return fieldEvents <= 1;
@@ -48,6 +51,7 @@ const createRegisterSchema = (events: Event[]) => z.object({
 export default function RegisterPage() {
   const { toast } = useToast();
   const { athletes, events, addResult } = useContext(AppContext);
+  const [open, setOpen] = useState(false)
   
   const registerSchema = createRegisterSchema(events);
 
@@ -106,12 +110,13 @@ export default function RegisterPage() {
                   render={({ field }) => (
                     <FormItem className="flex flex-col">
                       <FormLabel>Nama Peserta</FormLabel>
-                       <Popover>
+                       <Popover open={open} onOpenChange={setOpen}>
                         <PopoverTrigger asChild>
                           <FormControl>
                             <Button
                               variant="outline"
                               role="combobox"
+                              aria-expanded={open}
                               className={cn(
                                 "w-full justify-between",
                                 !field.value && "text-muted-foreground"
@@ -134,10 +139,11 @@ export default function RegisterPage() {
                                 <CommandGroup>
                                 {athletes.map((athlete) => (
                                     <CommandItem
-                                    value={athlete.id}
+                                    value={athlete.name}
                                     key={athlete.id}
-                                    onSelect={(currentValue) => {
-                                        form.setValue("athleteId", currentValue === field.value ? "" : currentValue)
+                                    onSelect={() => {
+                                        form.setValue("athleteId", athlete.id)
+                                        setOpen(false)
                                     }}
                                     >
                                     <Check

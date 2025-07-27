@@ -6,21 +6,51 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from "@/hooks/use-toast";
-import { UploadCloud, Download } from 'lucide-react';
+import { UploadCloud, Download, LogIn, LogOut } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { AppContext } from '@/context/AppContext';
 import type { Athlete } from '@/lib/types';
+import { Label } from '@/components/ui/label';
 
+
+const adminPassword = "admin123";
 
 export default function ImportDataPage() {
   const { toast } = useToast();
   const [csvFile, setCsvFile] = useState<File | null>(null);
   const { setAthletes } = useContext(AppContext);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [password, setPassword] = useState('');
   
   function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
     if (event.target.files) {
       setCsvFile(event.target.files[0]);
     }
+  }
+
+  function handleAdminLogin(e: React.FormEvent) {
+    e.preventDefault();
+    if (password === adminPassword) {
+      setIsAdmin(true);
+      setPassword('');
+      toast({
+        title: "Login Berjaya",
+        description: "Anda kini boleh mengimport data.",
+      });
+    } else {
+      toast({
+        variant: 'destructive',
+        title: "Login Gagal",
+        description: "Kata laluan salah. Sila cuba lagi.",
+      });
+    }
+  }
+
+  function handleLogout() {
+    setIsAdmin(false);
+    toast({
+      title: "Log Keluar Berjaya",
+    });
   }
 
   function handleBulkSubmit() {
@@ -85,11 +115,44 @@ export default function ImportDataPage() {
     document.body.removeChild(link);
   }
 
+  if (!isAdmin) {
+    return (
+      <Card className="max-w-md mx-auto">
+        <CardHeader>
+          <CardTitle>Akses Admin Diperlukan</CardTitle>
+          <CardDescription>Sila masukkan kata laluan admin untuk mengimport data peserta.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleAdminLogin} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="password">Kata Laluan</Label>
+              <Input
+                id="password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+              />
+            </div>
+            <Button type="submit" className="w-full">
+              <LogIn className="mr-2 h-4 w-4" /> Log Masuk
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
+    );
+  }
+
   return (
     <Card className="max-w-3xl mx-auto">
-      <CardHeader>
-        <CardTitle>Import Data Peserta</CardTitle>
-        <CardDescription>Import data peserta secara pukal menggunakan fail CSV.</CardDescription>
+      <CardHeader className="flex flex-row items-start justify-between">
+        <div>
+            <CardTitle>Import Data Peserta</CardTitle>
+            <CardDescription>Import data peserta secara pukal menggunakan fail CSV.</CardDescription>
+        </div>
+        <Button variant="outline" size="sm" onClick={handleLogout}>
+          <LogOut className="mr-2 h-4 w-4" /> Log Keluar
+        </Button>
       </CardHeader>
       <CardContent>
             <div className="space-y-6">

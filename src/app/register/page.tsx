@@ -13,14 +13,13 @@ import { useToast } from "@/hooks/use-toast";
 import { User, Check, ChevronsUpDown } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { AppContext } from '@/context/AppContext';
-import type { Athlete } from '@/lib/types';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { cn } from '@/lib/utils';
 import type { Event } from '@/lib/types';
 
 const createRegisterSchema = (events: Event[]) => z.object({
-  athleteId: z.string({ required_error: 'Sila pilih seorang atlet.' }),
+  athleteId: z.string({ required_error: 'Sila pilih seorang atlet.' }).min(1, 'Sila pilih seorang atlet.'),
   eventIds: z.array(z.string()).optional().default([]),
 }).refine(data => {
   if (!data.eventIds) return true;

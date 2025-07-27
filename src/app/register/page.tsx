@@ -9,7 +9,6 @@ import { z } from 'zod';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from "@/hooks/use-toast";
 import { User, Check, ChevronsUpDown } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -18,9 +17,9 @@ import type { Athlete } from '@/lib/types';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { cn } from '@/lib/utils';
+import type { Event } from '@/lib/types';
 
-
-const registerSchema = z.object({
+const createRegisterSchema = (events: Event[]) => z.object({
   athleteId: z.string({ required_error: 'Sila pilih seorang atlet.' }),
   eventIds: z.array(z.string()).optional().default([]),
 }).refine(data => {
@@ -50,10 +49,13 @@ export default function RegisterPage() {
   const { toast } = useToast();
   const { athletes, events, addResult } = useContext(AppContext);
   
+  const registerSchema = createRegisterSchema(events);
+
   const form = useForm<z.infer<typeof registerSchema>>({
     resolver: zodResolver(registerSchema),
     defaultValues: {
       eventIds: [],
+      athleteId: '',
     },
   });
 
@@ -79,7 +81,10 @@ export default function RegisterPage() {
       title: "Pendaftaran Berjaya",
       description: `${athlete.name} telah berjaya didaftarkan untuk ${values.eventIds.length} acara.`,
     });
-    form.reset();
+    form.reset({
+        athleteId: '',
+        eventIds: []
+    });
   }
 
   const individualTrackEvents = events.filter(e => e.type === 'Balapan' && !e.name.includes('Berganti-ganti'));

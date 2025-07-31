@@ -72,7 +72,7 @@ export default function RegisterPage() {
         return;
     }
     
-    values.eventIds.forEach(eventId => {
+    values.eventIds?.forEach(eventId => {
         addResult({
             eventId: eventId,
             athleteId: values.athleteId,
@@ -82,7 +82,7 @@ export default function RegisterPage() {
 
     toast({
       title: "Pendaftaran Berjaya",
-      description: `${athlete.name} telah berjaya didaftarkan untuk ${values.eventIds.length} acara.`,
+      description: `${athlete.name} telah berjaya didaftarkan untuk ${values.eventIds?.length} acara.`,
     });
     form.reset({
         athleteId: '',
@@ -138,12 +138,12 @@ export default function RegisterPage() {
                                 <CommandGroup>
                                 {athletes.map((athlete) => (
                                     <CommandItem
-                                    value={athlete.id}
-                                    key={athlete.id}
-                                    onSelect={(currentValue) => {
-                                        form.setValue("athleteId", currentValue === field.value ? "" : currentValue)
+                                      value={athlete.name}
+                                      key={athlete.id}
+                                      onSelect={() => {
+                                        form.setValue("athleteId", athlete.id)
                                         setOpen(false)
-                                    }}
+                                      }}
                                     >
                                     <Check
                                         className={cn(

@@ -22,30 +22,30 @@ import { sportsHouses } from '@/lib/data';
 
 const createRegisterSchema = (events: Event[]) => z.object({
   athleteId: z.string({ required_error: 'Sila pilih seorang atlet.' }).min(1, 'Sila pilih seorang atlet.'),
-  eventIds: z.array(z.string()).optional().default([]),
+  eventId: z.array(z.string()).optional().default([]),
 }).refine(data => {
-  if (!data.eventIds) return true;
-  const selectedEvents = events.filter(e => data.eventIds.includes(e.id));
+  if (!data.eventId) return true;
+  const selectedEvents = events.filter(e => data.eventId.includes(e.id));
   const individualTrack = selectedEvents.filter(e => e.type === 'Balapan' && !e.name.includes('Berganti-ganti')).length;
   return individualTrack <= 2;
 }, {
     message: "Hanya 2 acara balapan individu dibenarkan.",
-    path: ['eventIds'],
+    path: ['eventId'],
 }).refine(data => {
-  if (!data.eventIds) return true;
-  const selectedEvents = events.filter(e => data.eventIds.includes(e.id) && e.type === 'Balapan' && e.name.includes('Berganti-ganti')).length;
+  if (!data.eventId) return true;
+  const selectedEvents = events.filter(e => data.eventId.includes(e.id) && e.type === 'Balapan' && e.name.includes('Berganti-ganti')).length;
   return selectedEvents <= 2;
 }, {
     message: "Hanya 2 acara balapan berkumpulan dibenarkan.",
-    path: ['eventIds'],
+    path: ['eventId'],
 }).refine(data => {
-    if (!data.eventIds) return true;
-    const selectedEvents = events.filter(e => data.eventIds.includes(e.id));
+    if (!data.eventId) return true;
+    const selectedEvents = events.filter(e => data.eventId.includes(e.id));
     const fieldEvents = selectedEvents.filter(e => e.type === 'Padang').length;
     return fieldEvents <= 1;
 }, {
     message: "Hanya 1 acara padang dibenarkan.",
-    path: ['eventIds'],
+    path: ['eventId'],
 });
 
 
@@ -60,7 +60,7 @@ export default function RegisterPage() {
   const form = useForm<z.infer<typeof registerSchema>>({
     resolver: zodResolver(registerSchema),
     defaultValues: {
-      eventIds: [],
+      eventId: [],
       athleteId: '',
     },
   });
@@ -68,7 +68,7 @@ export default function RegisterPage() {
   const watchAthleteId = form.watch('athleteId');
 
   useEffect(() => {
-    form.reset({ athleteId: '', eventIds: [] });
+    form.reset({ athleteId: '', eventId: [] });
   }, [selectedHouse, form]);
 
 
@@ -82,7 +82,7 @@ export default function RegisterPage() {
         return;
     }
     
-    values.eventIds?.forEach(eventId => {
+    values.eventId?.forEach(eventId => {
         addResult({
             eventId: eventId,
             athleteId: values.athleteId,
@@ -92,11 +92,11 @@ export default function RegisterPage() {
 
     toast({
       title: "Pendaftaran Berjaya",
-      description: `${athlete.name} telah berjaya didaftarkan untuk ${values.eventIds?.length} acara.`,
+      description: `${athlete.name} telah berjaya didaftarkan untuk ${values.eventId?.length} acara.`,
     });
     form.reset({
         athleteId: '',
-        eventIds: []
+        eventId: []
     });
     setSelectedHouse('');
   }
@@ -170,7 +170,7 @@ export default function RegisterPage() {
                                 <CommandGroup>
                                 {filteredAthletes.map((athlete) => (
                                     <CommandItem
-                                      value={athlete.id}
+                                      value={athlete.name}
                                       key={athlete.id}
                                       onSelect={() => {
                                         form.setValue("athleteId", athlete.id)
@@ -202,8 +202,8 @@ export default function RegisterPage() {
                 {watchAthleteId && (
                 <FormField
                   control={form.control}
-                  name="eventIds"
-                  render={() => (
+                  name="eventId"
+                  render={({ field }) => (
                     <FormItem>
                       <div className="mb-4">
                         <FormLabel className="text-base">Langkah 3: Pilih Acara</FormLabel>
@@ -217,7 +217,7 @@ export default function RegisterPage() {
                                     <FormField
                                     key={item.id}
                                     control={form.control}
-                                    name="eventIds"
+                                    name="eventId"
                                     render={({ field }) => {
                                         return (
                                         <FormItem
@@ -255,7 +255,7 @@ export default function RegisterPage() {
                                     <FormField
                                     key={item.id}
                                     control={form.control}
-                                    name="eventIds"
+                                    name="eventId"
                                     render={({ field }) => {
                                         return (
                                         <FormItem
@@ -293,7 +293,7 @@ export default function RegisterPage() {
                                     <FormField
                                     key={item.id}
                                     control={form.control}
-                                    name="eventIds"
+                                    name="eventId"
                                     render={({ field }) => {
                                         return (
                                         <FormItem

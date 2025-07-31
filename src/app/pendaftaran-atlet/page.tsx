@@ -75,18 +75,16 @@ export default function RegisterAthletePage() {
   }, [registeredEvents, events]);
 
   useEffect(() => {
-    // Reset athlete and events when house changes
     form.reset({
       house: selectedHouse,
       athleteId: '',
       eventIds: []
     });
-  }, [selectedHouse, form.reset]);
+  }, [selectedHouse, form]);
 
   useEffect(() => {
-    // Reset events when athlete changes
     form.setValue('eventIds', []);
-  }, [selectedAthleteId, form.setValue]);
+  }, [selectedAthleteId, form]);
 
 
   const watchedEventIds = form.watch('eventIds', []);
@@ -113,7 +111,8 @@ export default function RegisterAthletePage() {
     }
 
     data.eventIds.forEach(eventId => {
-        updateResult(eventId, data.athleteId, { time: undefined, distance: undefined });
+        // Create an entry with null instead of undefined for Firebase compatibility
+        updateResult(eventId, data.athleteId, { time: null, distance: null, position: null });
     });
 
     toast({
@@ -309,4 +308,3 @@ export default function RegisterAthletePage() {
     </Card>
   );
 }
-

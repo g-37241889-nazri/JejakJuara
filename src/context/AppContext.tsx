@@ -3,7 +3,7 @@
 
 import React, { createContext, useState, useEffect, ReactNode } from 'react';
 import { db } from '@/lib/firebase';
-import { ref, onValue, set, update, push, child } from 'firebase/database';
+import { ref, onValue, set, update, push, child, get } from 'firebase/database';
 import type { Athlete, Event, Result } from '@/lib/types';
 import { 
     athletes as initialAthletes, 
@@ -78,13 +78,13 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         setEventsState(eventsArray as Event[]);
         setResultsState(resultsArray as Result[]);
       } else {
-        // If database is empty, seed it with initial data.
         seedDatabase();
       }
       setLoading(false);
+    }, {
+      onlyOnce: false
     });
 
-    // Unsubscribe from listener on cleanup
     return () => unsubscribe();
   }, []);
 
@@ -94,10 +94,26 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     set(resultRef, result);
   };
 
-  const updateResult = (eventId: string, athleteId: string, data: Partial<Omit<Result, 'eventId' | 'athleteId'>>) => {
+  const updateResult = async (eventId: string, athleteId: string, data: Partial<Omit<Result, 'eventId' | 'athleteId'>>) => {
      const resultId = `${eventId}_${athleteId}`;
      const resultRef = ref(db, `results/${resultId}`);
-     update(resultRef, data);
+
+     // Clean data to remove undefined values, which Firebase dislikes.
+     const cleanData = Object.fromEntries(
+        Object.entries(data).filter(([_, v]) => v !== undefined)
+     );
+
+    const snapshot = await get(resultRef);
+    if (snapshot.exists()) {
+        await update(resultRef, cleanData);
+    } else {
+        const initialResult = {
+            eventId,
+            athleteId,
+            ...cleanData,
+        }
+        await set(resultRef, initialResult);
+    }
   };
   
   const addAthlete = async (athlete: Omit<Athlete, 'id'>) => {
@@ -113,13 +129,16 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
   const deleteAthlete = async (athleteId: string) => {
     await set(ref(db, `athletes/${athleteId}`), null);
-    // Also remove results associated with the athlete
-    const allResults = results.filter(r => r.athleteId === athleteId);
+    
     const updates: {[key: string]: null} = {};
-    allResults.forEach(r => {
-        updates[`/results/${r.eventId}_${r.athleteId}`] = null;
+    results.forEach(r => {
+        if(r.athleteId === athleteId) {
+            updates[`/results/${r.eventId}_${r.athleteId}`] = null;
+        }
     });
-    await update(ref(db), updates);
+    if (Object.keys(updates).length > 0) {
+      await update(ref(db), updates);
+    }
   };
 
   const addEvent = async (event: Omit<Event, 'id'>) => {
@@ -135,13 +154,17 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
   const deleteEvent = async (eventId: string) => {
     await set(ref(db, `events/${eventId}`), null);
-    // Also remove results associated with the event
-    const allResults = results.filter(r => r.eventId === eventId);
+
     const updates: {[key: string]: null} = {};
-    allResults.forEach(r => {
-        updates[`/results/${r.eventId}_${r.athleteId}`] = null;
+    results.forEach(r => {
+        if (r.eventId === eventId) {
+            updates[`/results/${r.eventId}_${r.athleteId}`] = null;
+        }
     });
-    await update(ref(db), updates);
+
+    if (Object.keys(updates).length > 0) {
+        await update(ref(db), updates);
+    }
   };
 
   const setAthletes = (athletes: Athlete[]) => {

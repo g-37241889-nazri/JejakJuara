@@ -44,7 +44,6 @@ const createRegisterSchema = (events: Event[]) => z.object({
     path: ['eventId'],
 });
 
-
 export default function RegisterPage() {
   const { toast } = useToast();
   const { athletes, events, addResult } = useContext(AppContext);
@@ -55,8 +54,8 @@ export default function RegisterPage() {
   const form = useForm<z.infer<typeof registerSchema>>({
     resolver: zodResolver(registerSchema),
     defaultValues: {
-      eventId: [],
       athleteId: '',
+      eventId: [],
     },
   });
 
@@ -66,8 +65,7 @@ export default function RegisterPage() {
     form.reset({ athleteId: '', eventId: [] });
   }, [selectedHouse, form]);
 
-
-  function onIndividualSubmit(values: z.infer<typeof registerSchema>) {
+  function onSubmit(values: z.infer<typeof registerSchema>) {
     const athlete = athletes.find(a => a.id === values.athleteId);
     if (!athlete) {
         toast({
@@ -93,7 +91,7 @@ export default function RegisterPage() {
         athleteId: '',
         eventId: []
     });
-    setSelectedHouse('');
+    // Do not reset selectedHouse here to allow registering another student from the same house
   }
 
   const filteredAthletes = selectedHouse ? athletes.filter(a => a.house === selectedHouse) : [];
@@ -110,7 +108,7 @@ export default function RegisterPage() {
       </CardHeader>
       <CardContent>
             <Form {...form}>
-              <form onSubmit={form.handleSubmit(onIndividualSubmit)} className="space-y-6">
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
                 
                 <FormItem>
                   <FormLabel>Langkah 1: Pilih Rumah Sukan</FormLabel>

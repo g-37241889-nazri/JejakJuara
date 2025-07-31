@@ -10,6 +10,7 @@ const links = [
   { href: '/schedule', label: 'Jadual Acara', icon: Calendar },
   { href: '/results', label: 'Keputusan Balapan', icon: Trophy },
   { href: '/acara-padang', label: 'Keputusan Padang', icon: Target },
+  { href: '/pendaftaran-atlet', label: 'Pendaftaran Atlet', icon: UserPlus },
   { href: '/leaderboard', label: 'Papan Pendahulu', icon: BarChart3 },
   { href: '/event-results', label: 'Paparan Keputusan', icon: ListChecks },
   { href: '/medals', label: 'Pungutan Pingat', icon: Medal },

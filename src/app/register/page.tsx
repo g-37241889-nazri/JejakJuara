@@ -173,8 +173,8 @@ export default function RegisterPage() {
                                       value={athlete.name}
                                       key={athlete.id}
                                       onSelect={() => {
-                                        form.setValue("athleteId", athlete.id)
-                                        setOpen(false)
+                                        form.setValue("athleteId", athlete.id);
+                                        setOpen(false);
                                       }}
                                     >
                                     <Check
@@ -338,5 +338,3 @@ export default function RegisterPage() {
     </Card>
   );
 }
-
-    

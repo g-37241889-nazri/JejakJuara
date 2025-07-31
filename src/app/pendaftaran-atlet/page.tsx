@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, useContext, useEffect, useMemo } from 'react';
-import { useForm, Controller } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { AppContext } from '@/context/AppContext';
@@ -13,11 +13,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from '@/components/ui/separator';
-import { ListChecks, User, Footprints, Info } from 'lucide-react';
-import type { Event } from '@/lib/types';
+import { ListChecks, User, Info } from 'lucide-react';
+import type { Event, SportsHouse } from '@/lib/types';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { sportsHouses } from '@/lib/data';
 
 const registrationSchema = z.object({
+  house: z.string({ required_error: 'Sila pilih rumah sukan.' }),
   athleteId: z.string({ required_error: 'Sila pilih seorang atlet.' }),
   eventIds: z.array(z.string()).optional(),
 });
@@ -30,15 +32,23 @@ const MAX_GROUP_EVENTS = 2;
 export default function RegisterAthletePage() {
   const { athletes, events, results, updateResult } = useContext(AppContext);
   const { toast } = useToast();
-  const [selectedAthleteId, setSelectedAthleteId] = useState<string>('');
-
+  
   const form = useForm<RegistrationFormValues>({
     resolver: zodResolver(registrationSchema),
     defaultValues: {
+      house: '',
       athleteId: '',
       eventIds: [],
     },
   });
+
+  const selectedHouse = form.watch('house');
+  const selectedAthleteId = form.watch('athleteId');
+
+  const filteredAthletes = useMemo(() => {
+    if (!selectedHouse) return [];
+    return athletes.filter(a => a.house === selectedHouse);
+  }, [selectedHouse, athletes]);
 
   const selectedAthlete = useMemo(() => {
     return athletes.find(a => a.id === selectedAthleteId);
@@ -59,16 +69,25 @@ export default function RegisterAthletePage() {
     return { registeredEvents: registered, individualCount: individual, groupCount: group };
   }, [selectedAthleteId, results, events]);
 
-
   const availableEvents = useMemo(() => {
     const registeredEventIds = new Set(registeredEvents.map(e => e.id));
     return events.filter(e => !registeredEventIds.has(e.id));
   }, [registeredEvents, events]);
 
+  useEffect(() => {
+    // Reset athlete and events when house changes
+    form.reset({
+      house: selectedHouse,
+      athleteId: '',
+      eventIds: []
+    });
+  }, [selectedHouse, form.reset]);
 
   useEffect(() => {
-    form.reset({ athleteId: selectedAthleteId, eventIds: [] });
-  }, [selectedAthleteId, form]);
+    // Reset events when athlete changes
+    form.setValue('eventIds', []);
+  }, [selectedAthleteId, form.setValue]);
+
 
   const watchedEventIds = form.watch('eventIds', []);
   
@@ -94,7 +113,6 @@ export default function RegisterAthletePage() {
     }
 
     data.eventIds.forEach(eventId => {
-        // We just create a result object. The position etc will be filled later.
         updateResult(eventId, data.athleteId, { time: undefined, distance: undefined });
     });
 
@@ -103,8 +121,8 @@ export default function RegisterAthletePage() {
       description: `${selectedAthlete?.name} telah berjaya didaftarkan untuk ${data.eventIds.length} acara baharu.`,
     });
     
-    // Resetting selection but keeping the athlete selected for further actions
     form.reset({
+      house: data.house,
       athleteId: data.athleteId,
       eventIds: []
     });
@@ -114,55 +132,73 @@ export default function RegisterAthletePage() {
     <Card className="max-w-4xl mx-auto">
       <CardHeader>
         <CardTitle>Pendaftaran Atlet untuk Acara</CardTitle>
-        <CardDescription>Pilih atlet, kemudian pilih acara yang ingin disertai.</CardDescription>
+        <CardDescription>Pilih rumah sukan, kemudian atlet, dan daftarkan mereka untuk acara.</CardDescription>
       </CardHeader>
       <CardContent>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-            {/* Step 1: Select Athlete */}
-            <FormField
-              control={form.control}
-              name="athleteId"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="text-lg font-semibold">Langkah 1: Pilih Atlet</FormLabel>
-                  <Select
-                    onValueChange={(value) => {
-                      field.onChange(value);
-                      setSelectedAthleteId(value);
-                    }}
-                    defaultValue={field.value}
-                  >
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="-- Pilih nama atlet --" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {athletes.map((athlete) => (
-                        <SelectItem key={athlete.id} value={athlete.id}>
-                          {athlete.name} ({athlete.house})
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <div className="grid md:grid-cols-2 gap-6">
+                <FormField
+                control={form.control}
+                name="house"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel className="text-lg font-semibold">Langkah 1: Pilih Rumah Sukan</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                        <SelectTrigger>
+                            <SelectValue placeholder="-- Pilih rumah sukan --" />
+                        </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                        {sportsHouses.map((house) => (
+                            <SelectItem key={house} value={house}>{house}</SelectItem>
+                        ))}
+                        </SelectContent>
+                    </Select>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
+                
+                <FormField
+                control={form.control}
+                name="athleteId"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel className="text-lg font-semibold">Langkah 2: Pilih Atlet</FormLabel>
+                    <Select 
+                        onValueChange={field.onChange} 
+                        value={field.value} 
+                        disabled={!selectedHouse}
+                    >
+                        <FormControl>
+                        <SelectTrigger>
+                            <SelectValue placeholder={!selectedHouse ? "Pilih rumah sukan dahulu" : "-- Pilih nama atlet --"} />
+                        </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                        {filteredAthletes.map((athlete) => (
+                            <SelectItem key={athlete.id} value={athlete.id}>
+                            {athlete.name}
+                            </SelectItem>
+                        ))}
+                        </SelectContent>
+                    </Select>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
+            </div>
+
 
             {selectedAthleteId && (
               <div className="space-y-8 animate-in fade-in-50">
                 <Separator />
 
-                {/* Athlete's current registration status */}
                 <div>
-                  <h3 className="text-lg font-semibold mb-2">Status Pendaftaran Semasa</h3>
+                  <h3 className="text-lg font-semibold mb-2">Status Pendaftaran Semasa untuk {selectedAthlete?.name}</h3>
                   <div className="p-4 border rounded-lg bg-muted/50 space-y-4">
-                     <div className="flex items-center gap-3">
-                        <User className="h-5 w-5 text-primary" />
-                        <span className="font-bold text-xl">{selectedAthlete?.name}</span>
-                     </div>
                     <div>
                         <h4 className="font-medium mb-2">Acara Telah Didaftar ({registeredEvents.length})</h4>
                         {registeredEvents.length > 0 ? (
@@ -190,9 +226,8 @@ export default function RegisterAthletePage() {
 
                 <Separator />
 
-                {/* Step 2: Select Events */}
                 <div>
-                   <FormLabel className="text-lg font-semibold">Langkah 2: Pilih Acara Baru</FormLabel>
+                   <FormLabel className="text-lg font-semibold">Langkah 3: Pilih Acara Baru</FormLabel>
                    <p className="text-sm text-muted-foreground mb-4">Pilih acara yang tersedia untuk didaftarkan.</p>
 
                    {(individualCount >= MAX_INDIVIDUAL_EVENTS && groupCount >= MAX_GROUP_EVENTS) ? (
@@ -200,7 +235,7 @@ export default function RegisterAthletePage() {
                           <Info className="h-4 w-4 !text-yellow-800 dark:!text-yellow-200" />
                           <AlertTitle>Had Pendaftaran Penuh</AlertTitle>
                           <AlertDescription>
-                            {selectedAthlete?.name} telah mencapai had maksimum pendaftaran acara individu dan kumpulan.
+                            {selectedAthlete?.name} telah mencapai had maksimum pendaftaran acara.
                           </AlertDescription>
                         </Alert>
                    ) : (

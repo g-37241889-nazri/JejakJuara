@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useContext } from 'react';
+import { useState, useContext, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -28,11 +28,30 @@ export default function ResultsPage() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [password, setPassword] = useState('');
   const { toast } = useToast();
-  const { athletes, events, updateResult } = useContext(AppContext);
+  const { athletes, events, results, updateResult } = useContext(AppContext);
 
   const form = useForm<z.infer<typeof resultSchema>>({
     resolver: zodResolver(resultSchema),
+    defaultValues: {
+        eventId: '',
+        athleteId: '',
+    }
   });
+
+  const selectedEventId = form.watch('eventId');
+
+  const registeredAthletes = useMemo(() => {
+    if (!selectedEventId) return [];
+    
+    const registeredAthleteIds = new Set(
+        results
+            .filter(r => r.eventId === selectedEventId)
+            .map(r => r.athleteId)
+    );
+    
+    return athletes.filter(a => registeredAthleteIds.has(a.id));
+  }, [selectedEventId, results, athletes]);
+
 
   function handleAdminLogin(e: React.FormEvent) {
     e.preventDefault();
@@ -62,7 +81,7 @@ export default function ResultsPage() {
 
   function onSubmit(values: z.infer<typeof resultSchema>) {
     // This is a simplified submission. A real app would sort and assign positions.
-    updateResult(values.eventId, values.athleteId, { time: values.time, position: 1 });
+    updateResult(values.eventId, values.athleteId, { time: values.time });
 
     const eventName = events.find(e => e.id === values.eventId)?.name;
     const athleteName = athletes.find(a => a.id === values.athleteId)?.name;
@@ -70,7 +89,11 @@ export default function ResultsPage() {
       title: "Keputusan Disimpan",
       description: `Masa ${values.time}s untuk ${athleteName} dalam ${eventName} telah direkodkan.`,
     })
-    form.reset();
+    form.reset({
+        eventId: values.eventId,
+        athleteId: '',
+        time: undefined,
+    });
   }
   
   const trackEvents = events.filter(e => e.type === 'Balapan');
@@ -123,7 +146,14 @@ export default function ResultsPage() {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Acara</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <Select 
+                    onValueChange={(value) => {
+                        field.onChange(value);
+                        form.resetField('athleteId');
+                        form.resetField('time');
+                    }} 
+                    defaultValue={field.value}
+                  >
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder="Pilih acara" />
@@ -145,14 +175,14 @@ export default function ResultsPage() {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Peserta</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <Select onValueChange={field.onChange} value={field.value ?? ''} disabled={!selectedEventId}>
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Pilih peserta" />
+                        <SelectValue placeholder={!selectedEventId ? "Pilih acara dahulu" : "Pilih peserta"} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {athletes.map((athlete) => (
+                      {registeredAthletes.map((athlete) => (
                         <SelectItem key={athlete.id} value={athlete.id}>{athlete.name} ({athlete.house})</SelectItem>
                       ))}
                     </SelectContent>
@@ -168,7 +198,7 @@ export default function ResultsPage() {
                 <FormItem>
                   <FormLabel>Masa Penamat (saat)</FormLabel>
                   <FormControl>
-                    <Input type="number" step="0.01" placeholder="cth: 12.34" {...field} />
+                    <Input type="number" step="0.01" placeholder="cth: 12.34" {...field} value={field.value ?? ''} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

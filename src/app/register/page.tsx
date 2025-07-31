@@ -13,7 +13,6 @@ import { useToast } from "@/hooks/use-toast";
 import { Checkbox } from '@/components/ui/checkbox';
 import { AppContext } from '@/context/AppContext';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { cn } from '@/lib/utils';
 import type { Event, SportsHouse } from '@/lib/types';
 import { sportsHouses } from '@/lib/data';
 
@@ -82,7 +81,7 @@ export default function RegisterPage() {
         addResult({
             eventId: eventId,
             athleteId: values.athleteId,
-            position: 0, // Placeholder, will be updated when results are in
+            position: 0, 
         });
     });
 
@@ -162,7 +161,7 @@ export default function RegisterPage() {
                 <FormField
                   control={form.control}
                   name="eventId"
-                  render={({ field }) => (
+                  render={() => (
                     <FormItem>
                       <div className="mb-4">
                         <FormLabel className="text-base">Langkah 3: Pilih Acara</FormLabel>

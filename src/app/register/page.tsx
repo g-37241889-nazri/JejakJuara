@@ -138,10 +138,10 @@ export default function RegisterPage() {
                                 <CommandGroup>
                                 {athletes.map((athlete) => (
                                     <CommandItem
-                                      value={athlete.name}
+                                      value={athlete.id}
                                       key={athlete.id}
-                                      onSelect={() => {
-                                        form.setValue("athleteId", athlete.id)
+                                      onSelect={(currentValue) => {
+                                        form.setValue("athleteId", currentValue === field.value ? "" : currentValue)
                                         setOpen(false)
                                       }}
                                     >

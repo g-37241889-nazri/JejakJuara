@@ -10,11 +10,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from "@/hooks/use-toast";
-import { Check, ChevronsUpDown } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { AppContext } from '@/context/AppContext';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import type { Event, SportsHouse } from '@/lib/types';
@@ -52,7 +49,6 @@ const createRegisterSchema = (events: Event[]) => z.object({
 export default function RegisterPage() {
   const { toast } = useToast();
   const { athletes, events, addResult } = useContext(AppContext);
-  const [open, setOpen] = useState(false);
   const [selectedHouse, setSelectedHouse] = useState<SportsHouse | ''>('');
   
   const registerSchema = createRegisterSchema(events);
@@ -138,61 +134,24 @@ export default function RegisterPage() {
                   control={form.control}
                   name="athleteId"
                   render={({ field }) => (
-                    <FormItem className="flex flex-col">
+                    <FormItem>
                       <FormLabel>Langkah 2: Pilih Peserta</FormLabel>
-                       <Popover open={open} onOpenChange={setOpen}>
-                        <PopoverTrigger asChild>
-                          <FormControl>
-                            <Button
-                              variant="outline"
-                              role="combobox"
-                              aria-expanded={open}
-                              className={cn(
-                                "w-full justify-between",
-                                !field.value && "text-muted-foreground"
-                              )}
-                              disabled={!selectedHouse}
-                            >
-                              {field.value
-                                ? filteredAthletes.find(
-                                    (athlete) => athlete.id === field.value
-                                  )?.name
-                                : "Pilih atlet"}
-                              <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                            </Button>
-                          </FormControl>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-[--radix-popover-trigger-width] max-h-[--radix-popover-content-available-height] p-0">
-                          <Command>
-                            <CommandInput placeholder="Cari nama atlet..." />
-                             <CommandList>
-                                <CommandEmpty>Tiada atlet ditemui untuk rumah ini.</CommandEmpty>
-                                <CommandGroup>
-                                {filteredAthletes.map((athlete) => (
-                                    <CommandItem
-                                      value={athlete.name}
-                                      key={athlete.id}
-                                      onSelect={() => {
-                                        form.setValue("athleteId", athlete.id);
-                                        setOpen(false);
-                                      }}
-                                    >
-                                    <Check
-                                        className={cn(
-                                        "mr-2 h-4 w-4",
-                                        athlete.id === field.value
-                                            ? "opacity-100"
-                                            : "opacity-0"
-                                        )}
-                                    />
-                                    {athlete.name}
-                                    </CommandItem>
-                                ))}
-                                </CommandGroup>
-                            </CommandList>
-                          </Command>
-                        </PopoverContent>
-                      </Popover>
+                        <Select onValueChange={field.onChange} value={field.value} disabled={!selectedHouse}>
+                            <FormControl>
+                            <SelectTrigger>
+                                <SelectValue placeholder="Pilih atlet" />
+                            </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                                {filteredAthletes.length > 0 ? (
+                                    filteredAthletes.map((athlete) => (
+                                        <SelectItem key={athlete.id} value={athlete.id}>{athlete.name}</SelectItem>
+                                    ))
+                                ) : (
+                                    <SelectItem value="no-athlete" disabled>Tiada atlet ditemui untuk rumah ini</SelectItem>
+                                )}
+                            </SelectContent>
+                        </Select>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -328,7 +287,6 @@ export default function RegisterPage() {
                       <FormMessage />
                     </FormItem>
                   )}
-                />
                 )}
 
                 <Button type="submit" className="w-full" disabled={!watchAthleteId}>Daftar Peserta</Button>

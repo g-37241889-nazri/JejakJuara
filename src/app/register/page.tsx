@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useContext } from 'react';
+import { useState, useContext, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -10,13 +10,15 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from "@/hooks/use-toast";
-import { User, Check, ChevronsUpDown } from 'lucide-react';
+import { Check, ChevronsUpDown } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { AppContext } from '@/context/AppContext';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
-import type { Event } from '@/lib/types';
+import type { Event, SportsHouse } from '@/lib/types';
+import { sportsHouses } from '@/lib/data';
 
 const createRegisterSchema = (events: Event[]) => z.object({
   athleteId: z.string({ required_error: 'Sila pilih seorang atlet.' }).min(1, 'Sila pilih seorang atlet.'),
@@ -51,6 +53,7 @@ export default function RegisterPage() {
   const { toast } = useToast();
   const { athletes, events, addResult } = useContext(AppContext);
   const [open, setOpen] = useState(false);
+  const [selectedHouse, setSelectedHouse] = useState<SportsHouse | ''>('');
   
   const registerSchema = createRegisterSchema(events);
 
@@ -61,6 +64,13 @@ export default function RegisterPage() {
       athleteId: '',
     },
   });
+
+  const watchAthleteId = form.watch('athleteId');
+
+  useEffect(() => {
+    form.reset({ athleteId: '', eventIds: [] });
+  }, [selectedHouse, form]);
+
 
   function onIndividualSubmit(values: z.infer<typeof registerSchema>) {
     const athlete = athletes.find(a => a.id === values.athleteId);
@@ -88,7 +98,10 @@ export default function RegisterPage() {
         athleteId: '',
         eventIds: []
     });
+    setSelectedHouse('');
   }
+
+  const filteredAthletes = selectedHouse ? athletes.filter(a => a.house === selectedHouse) : [];
 
   const individualTrackEvents = events.filter(e => e.type === 'Balapan' && !e.name.includes('Berganti-ganti'));
   const groupTrackEvents = events.filter(e => e.type === 'Balapan' && e.name.includes('Berganti-ganti'));
@@ -98,17 +111,35 @@ export default function RegisterPage() {
     <Card className="max-w-3xl mx-auto">
       <CardHeader>
         <CardTitle>Pendaftaran Peserta</CardTitle>
-        <CardDescription>Pilih atlet dan daftarkan mereka untuk acara-acara yang disertai.</CardDescription>
+        <CardDescription>Pilih rumah sukan, kemudian atlet, dan daftarkan mereka untuk acara.</CardDescription>
       </CardHeader>
       <CardContent>
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onIndividualSubmit)} className="space-y-6">
+                
+                <FormItem>
+                  <FormLabel>Langkah 1: Pilih Rumah Sukan</FormLabel>
+                   <Select onValueChange={(value: SportsHouse | '') => setSelectedHouse(value)} value={selectedHouse}>
+                      <FormControl>
+                      <SelectTrigger>
+                          <SelectValue placeholder="Pilih rumah sukan" />
+                      </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                      {sportsHouses.map((house) => (
+                          <SelectItem key={house} value={house}>{house}</SelectItem>
+                      ))}
+                      </SelectContent>
+                  </Select>
+                </FormItem>
+                
+                {selectedHouse && (
                 <FormField
                   control={form.control}
                   name="athleteId"
                   render={({ field }) => (
                     <FormItem className="flex flex-col">
-                      <FormLabel>Nama Peserta</FormLabel>
+                      <FormLabel>Langkah 2: Pilih Peserta</FormLabel>
                        <Popover open={open} onOpenChange={setOpen}>
                         <PopoverTrigger asChild>
                           <FormControl>
@@ -120,9 +151,10 @@ export default function RegisterPage() {
                                 "w-full justify-between",
                                 !field.value && "text-muted-foreground"
                               )}
+                              disabled={!selectedHouse}
                             >
                               {field.value
-                                ? athletes.find(
+                                ? filteredAthletes.find(
                                     (athlete) => athlete.id === field.value
                                   )?.name
                                 : "Pilih atlet"}
@@ -134,14 +166,14 @@ export default function RegisterPage() {
                           <Command>
                             <CommandInput placeholder="Cari nama atlet..." />
                              <CommandList>
-                                <CommandEmpty>Tiada atlet ditemui.</CommandEmpty>
+                                <CommandEmpty>Tiada atlet ditemui untuk rumah ini.</CommandEmpty>
                                 <CommandGroup>
-                                {athletes.map((athlete) => (
+                                {filteredAthletes.map((athlete) => (
                                     <CommandItem
                                       value={athlete.id}
                                       key={athlete.id}
-                                      onSelect={(currentValue) => {
-                                        form.setValue("athleteId", currentValue === field.value ? "" : currentValue)
+                                      onSelect={() => {
+                                        form.setValue("athleteId", athlete.id)
                                         setOpen(false)
                                       }}
                                     >
@@ -153,7 +185,7 @@ export default function RegisterPage() {
                                             : "opacity-0"
                                         )}
                                     />
-                                    {athlete.name} ({athlete.house})
+                                    {athlete.name}
                                     </CommandItem>
                                 ))}
                                 </CommandGroup>
@@ -165,14 +197,16 @@ export default function RegisterPage() {
                     </FormItem>
                   )}
                 />
+                )}
 
+                {watchAthleteId && (
                 <FormField
                   control={form.control}
                   name="eventIds"
                   render={() => (
                     <FormItem>
                       <div className="mb-4">
-                        <FormLabel className="text-base">Pilih Acara</FormLabel>
+                        <FormLabel className="text-base">Langkah 3: Pilih Acara</FormLabel>
                          <p className="text-sm text-muted-foreground">Had: 2 Balapan Individu, 2 Balapan Kumpulan, 1 Padang.</p>
                       </div>
                       <div className="space-y-4">
@@ -295,11 +329,14 @@ export default function RegisterPage() {
                     </FormItem>
                   )}
                 />
+                )}
 
-                <Button type="submit" className="w-full">Daftar Peserta</Button>
+                <Button type="submit" className="w-full" disabled={!watchAthleteId}>Daftar Peserta</Button>
               </form>
             </Form>
       </CardContent>
     </Card>
   );
 }
+
+    

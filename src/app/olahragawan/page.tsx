@@ -5,10 +5,10 @@ import { useContext } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { pastRecords } from "@/lib/data";
 import { Award, Star, Trophy } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AppContext } from '@/context/AppContext';
+import { schoolYears } from '@/lib/types';
 
 type AthleteStats = {
   id: string;
@@ -40,7 +40,7 @@ const houseColors: { [key: string]: string } = {
 };
 
 export default function SportsmanPage() {
-    const { athletes, events, results } = useContext(AppContext);
+    const { athletes, events, results, pastRecords } = useContext(AppContext);
 
     function getAthleteStats(): AthleteStats[] {
         const stats: { [key: string]: AthleteStats } = {};
@@ -69,7 +69,7 @@ export default function SportsmanPage() {
             });
 
             eventResults.forEach((result, index) => {
-                if (!stats[result.athleteId]) return;
+                if (!stats[result.athleteId] || !result.time) return;
                 const athleteStat = stats[result.athleteId];
                 const position = index + 1;
 

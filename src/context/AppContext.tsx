@@ -4,20 +4,22 @@
 import React, { createContext, useState, useEffect, ReactNode } from 'react';
 import { db } from '@/lib/firebase';
 import { ref, onValue, set, update, push, child, get } from 'firebase/database';
-import type { Athlete, Event, Result } from '@/lib/types';
+import type { Athlete, Event, Result, PastChampionship } from '@/lib/types';
 import { 
     athletes as initialAthletes, 
     events as initialEvents, 
-    results as initialResults 
+    results as initialResults,
+    pastRecords as initialPastRecords
 } from '@/lib/data';
 
 type AppContextType = {
   athletes: Athlete[];
-  setAthletes: (athletes: Athlete[]) => void; // Simplified for direct writing
+  setAthletes: (athletes: Athlete[]) => void;
   events: Event[];
-  setEvents: (events: Event[]) => void; // Simplified for direct writing
+  setEvents: (events: Event[]) => void;
   results: Result[];
-  setResults: (results: Result[]) => void; // Simplified for direct writing
+  setResults: (results: Result[]) => void;
+  pastRecords: PastChampionship[];
   addResult: (result: Omit<Result, 'id'>) => void;
   updateResult: (eventId: string, athleteId: string, data: Partial<Omit<Result, 'eventId' | 'athleteId'>>) => void;
   addAthlete: (athlete: Omit<Athlete, 'id'>) => Promise<void>;
@@ -26,6 +28,9 @@ type AppContextType = {
   addEvent: (event: Omit<Event, 'id'>) => Promise<void>;
   updateEvent: (eventId: string, data: Partial<Event>) => Promise<void>;
   deleteEvent: (eventId: string) => Promise<void>;
+  addPastRecord: (record: Omit<PastChampionship, 'id'>) => Promise<void>;
+  updatePastRecord: (recordId: string, data: Partial<PastChampionship>) => Promise<void>;
+  deletePastRecord: (recordId: string) => Promise<void>;
   loading: boolean;
 };
 
@@ -36,6 +41,7 @@ export const AppContext = createContext<AppContextType>({
   setEvents: () => {},
   results: [],
   setResults: () => {},
+  pastRecords: [],
   addResult: () => {},
   updateResult: () => {},
   addAthlete: async () => {},
@@ -44,6 +50,9 @@ export const AppContext = createContext<AppContextType>({
   addEvent: async () => {},
   updateEvent: async () => {},
   deleteEvent: async () => {},
+  addPastRecord: async () => {},
+  updatePastRecord: async () => {},
+  deletePastRecord: async () => {},
   loading: true,
 });
 
@@ -54,6 +63,7 @@ const seedDatabase = async () => {
         athletes: initialAthletes.reduce((acc, obj) => ({...acc, [obj.id]: obj }), {}),
         events: initialEvents.reduce((acc, obj) => ({...acc, [obj.id]: obj }), {}),
         results: initialResults.reduce((acc, obj) => ({...acc, [`${obj.eventId}_${obj.athleteId}`]: obj }), {}),
+        pastRecords: initialPastRecords.reduce((acc, obj) => ({...acc, [obj.id]: obj }), {}),
     };
     await set(ref(db), initialData);
 };
@@ -63,6 +73,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [athletes, setAthletesState] = useState<Athlete[]>([]);
   const [events, setEventsState] = useState<Event[]>([]);
   const [results, setResultsState] = useState<Result[]>([]);
+  const [pastRecords, setPastRecordsState] = useState<PastChampionship[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -73,10 +84,12 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         const athletesArray = data.athletes ? Object.values(data.athletes) : [];
         const eventsArray = data.events ? Object.values(data.events) : [];
         const resultsArray = data.results ? Object.values(data.results) : [];
+        const pastRecordsArray = data.pastRecords ? Object.values(data.pastRecords) : [];
         
         setAthletesState(athletesArray as Athlete[]);
         setEventsState(eventsArray as Event[]);
         setResultsState(resultsArray as Result[]);
+        setPastRecordsState(pastRecordsArray as PastChampionship[]);
       } else {
         seedDatabase();
       }
@@ -98,9 +111,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
      const resultId = `${eventId}_${athleteId}`;
      const resultRef = ref(db, `results/${resultId}`);
 
-     // Clean data to remove undefined values, which Firebase dislikes.
      const cleanData = Object.fromEntries(
-        Object.entries(data).filter(([_, v]) => v !== undefined)
+        Object.entries(data).filter(([, v]) => v !== undefined)
      );
 
     const snapshot = await get(resultRef);
@@ -167,6 +179,21 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
+  const addPastRecord = async (record: Omit<PastChampionship, 'id'>) => {
+    const newId = push(child(ref(db), 'pastRecords')).key;
+    if (newId) {
+      await set(ref(db, `pastRecords/${newId}`), { ...record, id: newId });
+    }
+  };
+
+  const updatePastRecord = async (recordId: string, data: Partial<PastChampionship>) => {
+    await update(ref(db, `pastRecords/${recordId}`), data);
+  };
+
+  const deletePastRecord = async (recordId: string) => {
+    await set(ref(db, `pastRecords/${recordId}`), null);
+  };
+
   const setAthletes = (athletes: Athlete[]) => {
      const updates = athletes.reduce((acc, athlete) => ({...acc, [`/athletes/${athlete.id}`]: athlete }), {});
      update(ref(db), updates);
@@ -189,6 +216,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         setEvents, 
         results, 
         setResults, 
+        pastRecords,
         addResult, 
         updateResult,
         addAthlete,
@@ -197,6 +225,9 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         addEvent,
         updateEvent,
         deleteEvent,
+        addPastRecord,
+        updatePastRecord,
+        deletePastRecord,
         loading
     }}>
       {children}

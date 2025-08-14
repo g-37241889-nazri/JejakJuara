@@ -1,7 +1,8 @@
 
 export type SportsHouse = 'Murphy' | 'Heyden' | 'Weber' | 'Maccarty';
 
-export type SchoolYear = 'Tahun 1' | 'Tahun 2' | 'Tahun 3' | 'Tahun 4' | 'Tahun 5' | 'Tahun 6';
+export const schoolYears: SchoolYear[] = ['Tahun 1', 'Tahun 2', 'Tahun 3', 'Tahun 4', 'Tahun 5', 'Tahun 6'] as const;
+export type SchoolYear = (typeof schoolYears)[number];
 
 export type Athlete = {
   id: string;
@@ -27,9 +28,9 @@ export type Event = {
 export type Result = {
   eventId: string;
   athleteId: string;
-  time?: number; 
-  distance?: number;
-  position: number;
+  time?: number | null; 
+  distance?: number | null;
+  position: number | null;
 };
 
 export type MedalTally = {

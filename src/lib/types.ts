@@ -10,7 +10,7 @@ export type Athlete = {
   house: SportsHouse;
 };
 
-export const eventCategories = ['Lelaki B12', 'Perempuan B12'] as const;
+export const eventCategories = ['Tahun 1', 'Tahun 2', 'Tahun 3', 'Tahun 4', 'Tahun 5', 'Tahun 6'] as const;
 export type EventCategory = (typeof eventCategories)[number];
 
 export const eventTypes = ['Balapan', 'Padang'] as const;

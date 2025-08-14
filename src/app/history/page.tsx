@@ -106,6 +106,7 @@ export default function HistoryPage() {
         recordTime: data.recordTime || undefined,
         recordDistance: data.recordDistance || undefined,
     };
+
     if (editingRecord) {
       updatePastRecord(editingRecord.id, recordData);
       toast({ title: 'Rekod Dikemaskini' });
@@ -290,3 +291,5 @@ function HistoryTable({ records, isAdmin, onEdit, onDelete }: HistoryTableProps)
         </div>
     )
 }
+
+    

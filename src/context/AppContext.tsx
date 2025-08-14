@@ -182,12 +182,18 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const addPastRecord = async (record: Omit<PastChampionship, 'id'>) => {
     const newId = push(child(ref(db), 'pastRecords')).key;
     if (newId) {
-      await set(ref(db, `pastRecords/${newId}`), { ...record, id: newId });
+      const cleanRecord = Object.fromEntries(
+        Object.entries(record).filter(([, v]) => v !== undefined)
+      );
+      await set(ref(db, `pastRecords/${newId}`), { ...cleanRecord, id: newId });
     }
   };
 
   const updatePastRecord = async (recordId: string, data: Partial<PastChampionship>) => {
-    await update(ref(db, `pastRecords/${recordId}`), data);
+    const cleanData = Object.fromEntries(
+        Object.entries(data).filter(([, v]) => v !== undefined)
+     );
+    await update(ref(db, `pastRecords/${recordId}`), cleanData);
   };
 
   const deletePastRecord = async (recordId: string) => {
@@ -234,3 +240,5 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     </AppContext.Provider>
   );
 };
+
+    
